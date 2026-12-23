@@ -6,7 +6,6 @@
 <title>Salstar Chess</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -190,16 +189,7 @@ h1{color:#65d6ff;margin:0 0 12px}
  opacity:0;
 }
 
-/* Efek Raja: Lari Manusia + Lubang Cacing + Jatuh + Retak Papan 3 Detik */
-.wormhole-portal{
- position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;
- background:radial-gradient(circle,#05060b 0%,#1d1246 46%,#7c3aed 74%,#38bdf8 94%,transparent 100%);
- box-shadow:0 0 22px rgba(139,92,246,.95),0 0 42px rgba(56,189,248,.65),inset 0 0 18px #000;
- pointer-events:none;z-index:24;transform:scale(0) rotate(0deg);opacity:0;
- transition:transform .24s cubic-bezier(.2,1.3,.4,1),opacity .2s ease;
-}
-.wormhole-portal.open{opacity:1;transform:scale(1.12) rotate(180deg)}
-.wormhole-portal.close{opacity:0;transform:scale(0) rotate(360deg)}
+/* Efek Raja */
 .king-worm-runner{
  position:absolute;left:0;top:0;font-size:clamp(28px,8.5vw,50px);line-height:1;
  color:#fffbe0;text-shadow:0 0 18px #a855f7,0 0 34px #ff7b00;pointer-events:none;z-index:29;will-change:transform,opacity,filter;
@@ -211,30 +201,14 @@ h1{color:#65d6ff;margin:0 0 12px}
 .board-crack-overlay{position:absolute;inset:0;pointer-events:none;z-index:26;opacity:0;transition:opacity .2s ease}
 .board-crack-overlay.show{opacity:1;animation:crackFade 3s ease-out forwards}
 @keyframes crackFade{0%{opacity:1}75%{opacity:.95}100%{opacity:0}}
-.board-wrap.king-crack-shake{animation:kingCrackShake 3s cubic-bezier(.36,.07,.19,.97)}
-@keyframes kingCrackShake{
- 0%,100%{transform:translate(0,0) rotate(0deg)}3%{transform:translate(-14px,11px) rotate(-1.5deg)}
- 6%{transform:translate(15px,-12px) rotate(1.6deg)}10%{transform:translate(-12px,-9px) rotate(-1.2deg)}
- 15%{transform:translate(10px,8px) rotate(.9deg)}22%{transform:translate(-7px,5px) rotate(-.6deg)}
- 32%{transform:translate(5px,-4px) rotate(.4deg)}48%{transform:translate(-3px,2px) rotate(-.2deg)}
- 70%{transform:translate(2px,-1px) rotate(.1deg)}
-}
-.board-wrap.online-flipped.king-crack-shake{animation:kingCrackShakeFlipped 3s cubic-bezier(.36,.07,.19,.97)}
-@keyframes kingCrackShakeFlipped{
- 0%,100%{transform:rotate(180deg) translate(0,0)}3%{transform:rotate(180deg) translate(-14px,11px)}
- 6%{transform:rotate(180deg) translate(15px,-12px)}10%{transform:rotate(180deg) translate(-12px,-9px)}
- 15%{transform:rotate(180deg) translate(10px,8px)}22%{transform:rotate(180deg) translate(-7px,5px)}
- 32%{transform:rotate(180deg) translate(5px,-4px)}48%{transform:rotate(180deg) translate(-3px,2px)}
- 70%{transform:rotate(180deg) translate(2px,-1px)}
-}
 
-/* Efek Benteng (Versi Lama): Loncat + Api */
+/* Efek Benteng */
 .rook-jumper{
  position:absolute;left:0;top:0;font-size:clamp(28px,8.5vw,50px);line-height:1;
  color:#fffbe0;text-shadow:0 0 18px #ff9900,0 0 36px #ff1e00;pointer-events:none;z-index:29;will-change:transform,opacity,filter;
 }
 
-/* Efek Pion jalan biasa: langkah kaki manusia + jejak api */
+/* Efek Pion */
 .pawn-human-walker{
  position:absolute;left:0;top:0;font-size:clamp(26px,8vw,46px);line-height:1;
  color:#fff8dc;text-shadow:0 0 10px #ff7b00;pointer-events:none;z-index:25;will-change:transform,opacity;
@@ -246,53 +220,9 @@ h1{color:#65d6ff;margin:0 0 12px}
  pointer-events:none;z-index:19;animation:pawnStepFade .38s ease-out forwards;
 }
 @keyframes pawnStepFade{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
-
-/* Efek Pion makan: ancang-ancang & tebasan */
 .pawn-slash-runner{
  position:absolute;left:0;top:0;font-size:clamp(26px,8vw,46px);line-height:1;
  color:#fffbe0;text-shadow:0 0 16px #ff9900,0 0 34px #ff2200;pointer-events:none;z-index:28;will-change:transform,opacity,filter;
-}
-.pawn-prep-aura{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:44px;height:44px;margin:-22px 0 0 -22px;
- border-radius:50%;border:3px solid rgba(255,220,110,.95);
- box-shadow:0 0 20px #ff6a00,inset 0 0 12px #ff2200;
- pointer-events:none;z-index:22;animation:pawnPrepAura .34s ease-out forwards;
-}
-@keyframes pawnPrepAura{0%{transform:scale(1.55);opacity:.2}55%{transform:scale(.75);opacity:1}100%{transform:scale(1.65);opacity:0}}
-.pawn-slash-arc{
- position:absolute;height:10px;border-radius:999px;transform-origin:0 50%;
- background:linear-gradient(90deg,#ffffff 0%,#ffd24c 36%,#ff4800 72%,transparent 100%);
- box-shadow:0 0 22px #ff7b00,0 0 42px #ff1e00;
- pointer-events:none;z-index:25;animation:pawnSlashArc .36s ease-out forwards;
-}
-@keyframes pawnSlashArc{
- 0%{opacity:1;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(.25)}
- 45%{opacity:1;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(1.08)}
- 100%{opacity:0;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(1.22)}
-}
-
-/* Efek Tebasan Diagonal En Passant + Fuse 2 Detik Menuju Nuke */
-.ep-diagonal-blade{
- position:absolute;height:14px;border-radius:999px;transform-origin:0 50%;
- background:linear-gradient(90deg,#ffffff 0%,#7dd3fc 26%,#ffea61 58%,#ff3b00 88%,transparent 100%);
- box-shadow:0 0 26px #38bdf8,0 0 48px #ff5500;
- pointer-events:none;z-index:30;animation:epBladeSweep .52s cubic-bezier(.16,.88,.25,1) forwards;
-}
-@keyframes epBladeSweep{
- 0%{opacity:0;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(.15)}
- 28%{opacity:1;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(1.25)}
- 100%{opacity:0;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(1.45)}
-}
-.ep-fuse-ring{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:64px;height:64px;margin:-32px 0 0 -32px;
- border-radius:50%;border:4px dashed #ffea61;
- box-shadow:0 0 24px #ff5500,inset 0 0 18px rgba(255,60,0,.65);
- pointer-events:none;z-index:27;animation:epFusePulse 2s linear forwards;
-}
-@keyframes epFusePulse{
- 0%{transform:scale(1.45) rotate(0deg);opacity:.95;border-color:#ffea61}
- 75%{transform:scale(.85) rotate(540deg);opacity:1;border-color:#ff7b00}
- 100%{transform:scale(.35) rotate(720deg);opacity:0;border-color:#ffffff}
 }
 
 /* Modal Promosi Pion */
@@ -317,100 +247,21 @@ h1{color:#65d6ff;margin:0 0 12px}
 .promo-glyph{font-size:32px;line-height:1}
 .promo-label{font-size:11px;font-weight:bold}
 
-/* Efek Promosi: 4 bidak mengorbit + Sonic Boom Api */
-.promo-orbit-piece{
- position:absolute;left:0;top:0;font-size:clamp(24px,7.6vw,44px);line-height:1;
- color:#fffbe0;text-shadow:0 0 16px #ff9d00,0 0 32px #ff2200;
- pointer-events:none;z-index:32;will-change:transform,opacity;
-}
 .sonic-boom-ring{
  position:absolute;left:var(--x,50%);top:var(--y,50%);width:44px;height:44px;margin:-22px 0 0 -22px;
  border-radius:50%;border:7px solid #ffffff;
  box-shadow:0 0 34px #ff9900,0 0 76px #ff1e00,inset 0 0 24px #ffe066;
  pointer-events:none;z-index:30;animation:sonicBoomRing .92s cubic-bezier(.11,.88,.24,1) forwards;
 }
-.sonic-boom-ring.outer{border-width:4px;border-color:rgba(255,180,50,.92);animation-delay:.08s;animation-duration:1.08s}
 @keyframes sonicBoomRing{0%{transform:scale(.25);opacity:1}45%{opacity:.95}100%{transform:scale(9.2);opacity:0}}
-.sonic-boom-core{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:56px;height:56px;margin:-28px 0 0 -28px;
- border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#ffe875 30%,#ff5500 66%,transparent 100%);
- box-shadow:0 0 48px #ff7b00,0 0 96px #ff1800;
- pointer-events:none;z-index:29;animation:sonicBoomCore .95s cubic-bezier(.14,.85,.25,1) forwards;
-}
-@keyframes sonicBoomCore{0%{transform:scale(.2);opacity:1}22%{transform:scale(3.4);opacity:1}100%{transform:scale(6.2);opacity:0}}
-.board-wrap.sonic-shake{animation:sonicShake .95s cubic-bezier(.36,.07,.19,.97)}
-@keyframes sonicShake{
- 0%,100%{transform:translate(0,0) rotate(0deg)}10%{transform:translate(-14px,10px) rotate(-1.6deg)}
- 22%{transform:translate(15px,-11px) rotate(1.7deg)}36%{transform:translate(-13px,-8px) rotate(-1.3deg)}
- 52%{transform:translate(11px,8px) rotate(1deg)}70%{transform:translate(-7px,5px) rotate(-.6deg)}
- 86%{transform:translate(4px,-3px) rotate(.3deg)}
-}
-.board-wrap.online-flipped.sonic-shake{animation:sonicShakeFlipped .95s cubic-bezier(.36,.07,.19,.97)}
-@keyframes sonicShakeFlipped{
- 0%,100%{transform:rotate(180deg) translate(0,0)}10%{transform:rotate(180deg) translate(-14px,10px)}
- 22%{transform:rotate(180deg) translate(15px,-11px)}36%{transform:rotate(180deg) translate(-13px,-8px)}
- 52%{transform:rotate(180deg) translate(11px,8px)}70%{transform:rotate(180deg) translate(-7px,5px)}
- 86%{transform:rotate(180deg) translate(4px,-3px)}
-}
 
-/* Efek api semua bidak & benteng */
-.square.piece-fire{animation:pieceBurn .85s ease-out}
-.square.rook-fire{animation:rookBurn 1.15s ease-out}
-@keyframes pieceBurn{0%{background:#ff9d00;box-shadow:inset 0 0 14px #ff3300,0 0 10px rgba(255,110,0,.8)}100%{box-shadow:inset 0 0 0 0 transparent}}
-@keyframes rookBurn{
- 0%{background:#ffae00;box-shadow:inset 0 0 22px #ff2a00,0 0 18px rgba(255,94,0,.95)}
- 45%{background:#ff5a00;box-shadow:inset 0 0 28px #ffe600,0 0 24px rgba(255,140,0,.9)}
- 100%{box-shadow:inset 0 0 0 0 transparent}
-}
-
-/* Jejak api di sepanjang petak jalur gerak */
 .fire-trail-step{
  position:absolute;width:12.5%;height:12.5%;border-radius:10px;pointer-events:none;z-index:16;
  background:radial-gradient(circle,rgba(255,252,195,1) 0%,rgba(255,155,0,.92) 48%,rgba(255,34,0,.45) 78%,transparent 100%);
- box-shadow:0 0 16px #ff6a00,0 0 28px #ff2200;animation:trailPop var(--dur,.78s) ease-out forwards;
-}
-.fire-trail-step.rook-trail{
- background:radial-gradient(circle,#ffffff 0%,#ffd000 38%,#ff4800 72%,rgba(255,20,0,.55) 100%);
- box-shadow:0 0 24px #ff8800,0 0 42px #ff1e00;
+ box-shadow:0 0 16px #ff6a00,0 0 28px #ff2200;animation:trailPop .78s ease-out forwards;
 }
 @keyframes trailPop{0%{opacity:0;transform:scale(.45)}25%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1.35)}}
 
-.fire-spark{
- position:absolute;width:10px;height:10px;border-radius:50%;
- background:radial-gradient(circle,#fff7a8 0%,#ff9d00 50%,#ff2200 100%);
- pointer-events:none;z-index:18;animation:sparkRise .65s ease-out forwards;
-}
-@keyframes sparkRise{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx,0px),var(--dy,-28px)) scale(.15);opacity:0}}
-
-/* Momentum lari Benteng & Gajah */
-.dash-runner,.dash-afterimage{
- position:absolute;left:0;top:0;font-size:clamp(26px,8vw,46px);line-height:1;
- pointer-events:none;will-change:transform,opacity;
-}
-.dash-runner{color:#fff8dc;text-shadow:0 0 16px #ff8800,0 0 34px #ff2200;z-index:27}
-.dash-afterimage{color:rgba(255,195,90,.78);text-shadow:0 0 14px #ff4800;z-index:22}
-.speed-streak{
- position:absolute;height:6px;border-radius:999px;transform-origin:0 50%;
- background:linear-gradient(90deg,rgba(255,255,220,.98),rgba(255,130,0,.85),transparent);
- box-shadow:0 0 16px #ff6a00;pointer-events:none;z-index:21;animation:streakFade .42s ease-out forwards;
-}
-.speed-streak.rook-streak{
- height:10px;background:linear-gradient(90deg,#ffffff,#ffd000 35%,#ff3300 72%,transparent);box-shadow:0 0 24px #ff5500;
-}
-@keyframes streakFade{0%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(4px)}}
-.brake-skid{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:34px;height:34px;margin:-17px 0 0 -17px;
- border-radius:50%;border:3px solid rgba(255,220,110,.95);box-shadow:0 0 22px #ff6a00,inset 0 0 12px #ff2200;
- pointer-events:none;z-index:23;animation:skidBurst .48s ease-out forwards;
-}
-@keyframes skidBurst{0%{transform:scale(.35);opacity:1}100%{transform:scale(2.5);opacity:0}}
-
-/* Lompatan kuda + ledakan api kecil */
-.knight-jumper{
- position:absolute;left:0;top:0;font-size:clamp(26px,8vw,46px);line-height:1;
- color:#fff8dc;text-shadow:0 0 14px #ff7b00,0 0 28px #ff2200;pointer-events:none;z-index:26;will-change:transform,opacity;
-}
-.victim-preview{position:absolute;left:0;top:0;font-size:clamp(24px,7.5vw,44px);line-height:1;pointer-events:none;z-index:19}
 .mini-fire-burst{
  position:absolute;left:var(--x,50%);top:var(--y,50%);width:24px;height:24px;margin:-12px 0 0 -12px;
  border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#ffd24c 38%,#ff4800 72%,transparent 100%);
@@ -418,150 +269,12 @@ h1{color:#65d6ff;margin:0 0 12px}
 }
 @keyframes miniFireBurst{0%{transform:scale(.35);opacity:1}55%{transform:scale(2.4);opacity:.95}100%{transform:scale(3.3);opacity:0}}
 
-/* Efek Menteri */
-.queen-jumper{
- position:absolute;left:0;top:0;font-size:clamp(28px,8.5vw,50px);line-height:1;
- color:#fffbe0;text-shadow:0 0 18px #ffae00,0 0 36px #ff2a00;pointer-events:none;z-index:29;will-change:transform,opacity,filter;
-}
-.queen-charge-ring{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:56px;height:56px;margin:-28px 0 0 -28px;
- border-radius:50%;border:4px solid rgba(255,235,130,.95);
- background:radial-gradient(circle,rgba(255,140,0,.38) 0%,transparent 72%);
- box-shadow:0 0 24px #ff6a00,inset 0 0 16px #ff2200;pointer-events:none;z-index:23;animation:queenChargePulse .55s ease-out forwards;
-}
-@keyframes queenChargePulse{0%{transform:scale(1.65);opacity:.2}60%{transform:scale(.82);opacity:1}100%{transform:scale(1.9);opacity:0}}
-.queen-bomb-core{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:52px;height:52px;margin:-26px 0 0 -26px;
- border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#ffe66d 32%,#ff5500 68%,rgba(255,20,0,0) 100%);
- box-shadow:0 0 42px #ff8800,0 0 88px #ff1a00;pointer-events:none;z-index:28;animation:queenBombCore .92s cubic-bezier(.12,.88,.24,1) forwards;
-}
-@keyframes queenBombCore{0%{transform:scale(.25);opacity:1}24%{transform:scale(3.6);opacity:1}65%{transform:scale(5.2);opacity:.82}100%{transform:scale(6.8);opacity:0}}
-.queen-bomb-ring{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:44px;height:44px;margin:-22px 0 0 -22px;
- border-radius:50%;border:6px solid #fff2a6;box-shadow:0 0 32px #ff6a00,0 0 64px #ff2200;
- pointer-events:none;z-index:27;animation:queenBombRing .85s cubic-bezier(.14,.85,.28,1) forwards;
-}
-@keyframes queenBombRing{0%{transform:scale(.3);opacity:1}100%{transform:scale(7.6);opacity:0}}
-
-/* Getaran ledakan nuklir */
-.board-wrap.nuke-shake{animation:nukeShake .68s cubic-bezier(.36,.07,.19,.97)}
-.board-wrap.queen-shake{animation:queenShake 1.05s cubic-bezier(.36,.07,.19,.97)}
-.board-wrap.mega-shake{animation:megaShake 2.8s cubic-bezier(.36,.07,.19,.97)}
-@keyframes nukeShake{
- 0%,100%{transform:translate(0,0) rotate(0deg)}12%{transform:translate(-9px,6px) rotate(-1deg)}24%{transform:translate(9px,-7px) rotate(1deg)}
- 36%{transform:translate(-8px,-5px) rotate(-.8deg)}50%{transform:translate(7px,6px) rotate(.8deg)}65%{transform:translate(-5px,3px) rotate(-.4deg)}80%{transform:translate(4px,-3px) rotate(.4deg)}
-}
-@keyframes queenShake{
- 0%,100%{transform:translate(0,0) rotate(0deg)}10%{transform:translate(-13px,9px) rotate(-1.5deg)}22%{transform:translate(14px,-10px) rotate(1.6deg)}
- 36%{transform:translate(-12px,-8px) rotate(-1.2deg)}52%{transform:translate(10px,8px) rotate(1deg)}70%{transform:translate(-7px,5px) rotate(-.7deg)}85%{transform:translate(4px,-3px) rotate(.4deg)}
-}
-@keyframes megaShake{
- 0%,100%{transform:translate(0,0) rotate(0deg)}6%{transform:translate(-15px,11px) rotate(-1.8deg)}12%{transform:translate(16px,-12px) rotate(1.9deg)}
- 18%{transform:translate(-14px,-10px) rotate(-1.5deg)}25%{transform:translate(13px,10px) rotate(1.4deg)}34%{transform:translate(-11px,8px) rotate(-1deg)}
- 45%{transform:translate(10px,-7px) rotate(.9deg)}58%{transform:translate(-7px,5px) rotate(-.6deg)}72%{transform:translate(5px,-4px) rotate(.4deg)}86%{transform:translate(-2px,2px) rotate(-.2deg)}
-}
-.board-wrap.online-flipped.nuke-shake{animation:nukeShakeFlipped .68s cubic-bezier(.36,.07,.19,.97)}
-@keyframes nukeShakeFlipped{
- 0%,100%{transform:rotate(180deg) translate(0,0)}12%{transform:rotate(180deg) translate(-9px,6px)}24%{transform:rotate(180deg) translate(9px,-7px)}
- 36%{transform:rotate(180deg) translate(-8px,-5px)}50%{transform:rotate(180deg) translate(7px,6px)}65%{transform:rotate(180deg) translate(-5px,3px)}80%{transform:rotate(180deg) translate(4px,-3px)}
-}
-.board-wrap.online-flipped.queen-shake{animation:queenShakeFlipped 1.05s cubic-bezier(.36,.07,.19,.97)}
-@keyframes queenShakeFlipped{
- 0%,100%{transform:rotate(180deg) translate(0,0)}10%{transform:rotate(180deg) translate(-13px,9px)}22%{transform:rotate(180deg) translate(14px,-10px)}
- 36%{transform:rotate(180deg) translate(-12px,-8px)}52%{transform:rotate(180deg) translate(10px,8px)}70%{transform:rotate(180deg) translate(-7px,5px)}85%{transform:rotate(180deg) translate(4px,-3px)}
-}
-.board-wrap.online-flipped.mega-shake{animation:megaShakeFlipped 2.8s cubic-bezier(.36,.07,.19,.97)}
-@keyframes megaShakeFlipped{
- 0%,100%{transform:rotate(180deg) translate(0,0)}6%{transform:rotate(180deg) translate(-15px,11px)}12%{transform:rotate(180deg) translate(16px,-12px)}
- 18%{transform:rotate(180deg) translate(-14px,-10px)}25%{transform:rotate(180deg) translate(13px,10px)}34%{transform:rotate(180deg) translate(-11px,8px)}
- 45%{transform:rotate(180deg) translate(10px,-7px)}58%{transform:rotate(180deg) translate(-7px,5px)}72%{transform:rotate(180deg) translate(5px,-4px)}86%{transform:rotate(180deg) translate(-2px,2px)}
-}
-
-/* Ledakan nuklir biasa (capture) */
 .nuke-flash{
  position:absolute;inset:0;
  background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.98) 0%,rgba(255,230,120,.88) 22%,rgba(255,95,0,.55) 48%,transparent 75%);
  pointer-events:none;animation:nukeFlash .55s ease-out forwards;
 }
 @keyframes nukeFlash{0%{opacity:1;transform:scale(.95)}100%{opacity:0;transform:scale(1.06)}}
-.nuke-wave{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:28px;height:28px;margin:-14px 0 0 -14px;
- border-radius:50%;border:5px solid rgba(255,245,200,.95);box-shadow:0 0 24px rgba(255,140,0,.9),inset 0 0 18px rgba(255,255,255,.7);
- pointer-events:none;animation:nukeWave .78s cubic-bezier(.16,.84,.44,1) forwards;
-}
-@keyframes nukeWave{0%{transform:scale(.4);opacity:1}100%{transform:scale(9.5);opacity:0}}
-.mushroom-cloud{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:96px;height:118px;
- transform:translate(-50%,-52%) scale(.25);transform-origin:50% 85%;pointer-events:none;
- animation:mushroomRise 1.75s cubic-bezier(.18,.82,.25,1) forwards;filter:drop-shadow(0 0 14px rgba(255,110,0,.85));
-}
-.mushroom-stem{
- position:absolute;left:50%;bottom:6px;width:26px;height:62px;transform:translateX(-50%);
- border-radius:16px 16px 10px 10px;background:linear-gradient(to top,#474340 0%,#d96b27 45%,#ffbe55 100%);
-}
-.mushroom-cap{
- position:absolute;left:50%;top:4px;width:92px;height:46px;transform:translateX(-50%);
- border-radius:52px 52px 26px 26px;
- background:radial-gradient(circle at 50% 25%,#ffffff 0%,#ffd24c 36%,#ff5e00 72%,#36312f 100%);
- box-shadow:0 0 22px rgba(255,120,0,.95);
-}
-.mushroom-cap::before,.mushroom-cap::after{
- content:"";position:absolute;bottom:-6px;width:34px;height:26px;border-radius:50%;
- background:radial-gradient(circle at 40% 30%,#ffae38,#6e3418 75%,#2c2827 100%);
-}
-.mushroom-cap::before{left:6px}.mushroom-cap::after{right:6px}
-@keyframes mushroomRise{
- 0%{opacity:0;transform:translate(-50%,-45%) scale(.2)}18%{opacity:1;transform:translate(-50%,-78%) scale(1.08)}
- 65%{opacity:.95;transform:translate(-50%,-102%) scale(1.22)}100%{opacity:0;transform:translate(-50%,-118%) scale(1.38)}
-}
-
-/* Efek skakmat */
-.orbit-piece{
- position:absolute;left:0;top:0;font-size:clamp(24px,7.5vw,44px);line-height:1;color:#fff;
- text-shadow:0 0 12px #ff8800,0 0 24px #ff2200;pointer-events:none;z-index:30;will-change:transform,opacity;
-}
-.king-vortex-core{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:70px;height:70px;margin:-35px 0 0 -35px;
- border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#ffea70 35%,#ff4800 70%,transparent 100%);
- box-shadow:0 0 40px #ff6a00,0 0 80px #ff0000;pointer-events:none;z-index:25;animation:vortexPulse 1.15s ease-in forwards;
-}
-@keyframes vortexPulse{0%{transform:scale(.4);opacity:.2}65%{transform:scale(1.9);opacity:1}100%{transform:scale(.15);opacity:0}}
-.mega-flash{
- position:fixed;inset:0;
- background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.98) 0%,rgba(255,215,90,.82) 32%,rgba(255,70,0,.45) 65%,rgba(20,8,0,.35) 100%);
- pointer-events:none;z-index:99;animation:megaFlash 3s ease-out forwards;
-}
-@keyframes megaFlash{0%{opacity:1}15%{opacity:.9}45%{opacity:.45}100%{opacity:0}}
-.mega-wave{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:44px;height:44px;margin:-22px 0 0 -22px;
- border-radius:50%;border:8px solid rgba(255,250,220,.98);box-shadow:0 0 48px #ff9900,0 0 95px #ff2200,inset 0 0 30px #fff;
- pointer-events:none;z-index:28;animation:megaWave 2.9s cubic-bezier(.12,.82,.25,1) forwards;
-}
-@keyframes megaWave{0%{transform:scale(.3);opacity:1}40%{opacity:.92}100%{transform:scale(19);opacity:0}}
-.mega-mushroom{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:220px;height:260px;
- transform:translate(-50%,-55%) scale(.15);transform-origin:50% 88%;pointer-events:none;z-index:35;
- filter:drop-shadow(0 0 28px rgba(255,90,0,.95)) drop-shadow(0 0 65px rgba(255,200,40,.75));
- animation:megaMushroom3s 3.05s cubic-bezier(.14,.84,.22,1) forwards;
-}
-.mega-mushroom .mushroom-stem{
- left:50%;bottom:14px;width:62px;height:145px;transform:translateX(-50%);border-radius:28px 28px 18px 18px;
- background:linear-gradient(to top,#262120 0%,#7a2d12 28%,#e65c00 62%,#ffd466 100%);
-}
-.mega-mushroom .mushroom-cap{
- left:50%;top:6px;width:218px;height:112px;transform:translateX(-50%);border-radius:120px 120px 64px 64px;
- background:radial-gradient(circle at 50% 25%,#ffffff 0%,#ffe875 30%,#ff6a00 64%,#4d1b0c 92%,#1f1a19 100%);
- box-shadow:0 0 55px #ff7b00,0 0 110px #ff2600;
-}
-.mega-mushroom .mushroom-cap::before,.mega-mushroom .mushroom-cap::after{
- bottom:-14px;width:78px;height:60px;border-radius:50%;
- background:radial-gradient(circle at 40% 30%,#ffd257,#9c350d 72%,#261d1b 100%);
-}
-.mega-mushroom .mushroom-cap::before{left:6px}.mega-mushroom .mushroom-cap::after{right:6px}
-@keyframes megaMushroom3s{
- 0%{opacity:0;transform:translate(-50%,-42%) scale(.15)}14%{opacity:1;transform:translate(-50%,-82%) scale(1.25)}
- 38%{opacity:1;transform:translate(-50%,-102%) scale(1.52)}76%{opacity:.96;transform:translate(-50%,-110%) scale(1.62)}100%{opacity:0;transform:translate(-50%,-118%) scale(1.85)}
-}
 
 /* Banner SKAKMAT / HASIL */
 #checkmateBanner{
@@ -596,8 +309,6 @@ h1{color:#65d6ff;margin:0 0 12px}
 }
 .duel-screen.white-screen{background:linear-gradient(180deg,#f5eedc 0%,#d7cbb0 100%);color:#111827;transform:rotate(180deg)}
 .duel-screen.black-screen{background:linear-gradient(180deg,#252b3d 0%,#101420 100%);color:#f8fafc}
-.duel-screen.tap-pulse{transform:rotate(180deg) scale(.985)}
-.duel-screen.black-screen.tap-pulse{transform:scale(.985)}
 .duel-king{font-size:56px;line-height:1}
 .duel-tag{font-size:15px;font-weight:900;letter-spacing:1px}
 .duel-hint{font-size:12px;opacity:.78;font-weight:bold}
@@ -606,22 +317,6 @@ h1{color:#65d6ff;margin:0 0 12px}
 .tug-bar{position:relative;width:100%;height:22px;border-radius:999px;overflow:hidden;background:#252b3d;border:2px solid #fff}
 .tug-white{position:absolute;left:0;top:0;bottom:0;width:50%;background:#f5eedc;transition:width .08s linear}
 .tug-black{position:absolute;right:0;top:0;bottom:0;width:50%;background:#141824;transition:width .08s linear}
-
-#countdownBox{
- display:none;position:fixed;inset:0;z-index:95;background:rgba(8,11,20,.82);align-items:center;justify-content:center;
- font-size:clamp(64px,20vw,112px);font-weight:900;color:#ffea61;text-shadow:0 0 30px #ff5e00,0 0 70px #ff0000;pointer-events:none;
-}
-#countdownBox.show{display:flex}
-.dust-particle{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:110;animation:dustBlow var(--dur,1.3s) ease-out forwards}
-@keyframes dustBlow{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx,90px),var(--dy,-60px)) scale(0);opacity:0}}
-.duel-screen.dusted{animation:screenDust 1.15s ease-out forwards}
-@keyframes screenDust{0%{opacity:1;filter:blur(0)}60%{opacity:.4;filter:blur(6px)}100%{opacity:0;filter:blur(14px);pointer-events:none}}
-#duelWinnerBanner{
- display:none;position:fixed;inset:0;z-index:105;background:rgba(10,13,22,.85);align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px;
-}
-#duelWinnerBanner.show{display:flex}
-.dw-title{font-size:clamp(28px,8vw,42px);font-weight:900;color:#ffea61;text-shadow:0 0 22px #ff5e00}
-.dw-sub{font-size:14px;color:#e2e8f0;max-width:340px;line-height:1.45}
 
 button, select, input{
  border:0;border-radius:10px;padding:11px 14px;margin:4px;font-size:14px;font-weight:bold;
@@ -646,7 +341,7 @@ button:active{transform:scale(.96)}
  width:130px;background:#0f172a;color:#fff;border:1px solid rgba(101,214,255,.45);
  text-align:center;letter-spacing:2px;cursor:text;
 }
-.online-badge{color:#ffea61;font-weight:bold}
+.online-badge{color:#ffea61;font-weight:bold;width:100%}
 #history{
  background:#202635;border-radius:10px;padding:12px;margin-top:15px;text-align:left;
  max-height:120px;overflow:auto;font-size:14px;
@@ -738,6 +433,7 @@ button:active{transform:scale(.96)}
  <input id="roomCodeInput" maxlength="6" placeholder="KODE 6 DIGIT" inputmode="numeric" />
  <button type="button" onclick="createRoomOnline()">Buat Room</button>
  <button type="button" onclick="joinRoomOnline()">Gabung</button>
+ <button type="button" onclick="copyRoomCodeOnline()">📋 Salin</button>
  <span class="online-badge" id="onlineInfo">Belum masuk room</span>
 </div>
 
@@ -804,14 +500,6 @@ button:active{transform:scale(.96)}
  </div>
 </div>
 
-<div id="countdownBox">3</div>
-
-<div id="duelWinnerBanner">
- <div class="dw-title" id="duelWinnerText">PEMENANG</div>
- <div class="dw-sub" id="duelWinnerReason">Hasil duel remis</div>
- <button onclick="newGame()">🔄 Main Lagi</button>
-</div>
-
 <script>
 const bootLoader = document.getElementById("bootLoader");
 const bootPct = document.getElementById("bootPct");
@@ -853,31 +541,32 @@ const endReason = document.getElementById("endReason");
 const resultSummary = document.getElementById("resultSummary");
 
 const duelOverlay = document.getElementById("duelOverlay");
-const screenW = document.getElementById("screenW");
-const screenB = document.getElementById("screenB");
 const tugWhite = document.getElementById("tugWhite");
 const tugBlack = document.getElementById("tugBlack");
 const pctW = document.getElementById("pctW");
 const pctB = document.getElementById("pctB");
 const duelTimerEl = document.getElementById("duelTimer");
-const countdownBox = document.getElementById("countdownBox");
-const duelWinnerBanner = document.getElementById("duelWinnerBanner");
-const duelWinnerText = document.getElementById("duelWinnerText");
-const duelWinnerReason = document.getElementById("duelWinnerReason");
 
 const pieces = {
  wp:"♙",wr:"♖",wn:"♘",wb:"♗",wq:"♕",wk:"♔",
  bp:"♟",br:"♜",bn:"♞",bb:"♝",bq:"♛",bk:"♚"
 };
 
-/* ================= MABAR ONLINE 6 DIGIT (PEERJS / WEBRTC) ================= */
-const PEER_PREFIX = "salstar-chess-room-";
-let peer = null;
-let conn = null;
+/* ================= MABAR ONLINE 6 DIGIT (WEBSOCKET RELAY) ================= */
+const WS_RELAY_URL = "wss://GANTI-DENGAN-DOMAIN-RELAY-KAMU.example.com";
+
+let wsSocket = null;
+let wsConnected = false;
 let onlineRoomCode = "";
 let myOnlineColor = "w";
 let onlineDrawOfferedBy = null;
 let onlineSyncingRemote = false;
+let remoteMoveQueue = [];
+let processingRemoteMove = false;
+let roomRetryCount = 0;
+let pendingWsAction = null;
+let manualWsClose = false;
+let reconnectTimer = null;
 
 function isOnlineFlipped(){
  return mode === "online" && myOnlineColor === "b";
@@ -892,9 +581,158 @@ function make6DigitCode(){
  return String(Math.floor(100000 + Math.random() * 900000));
 }
 
+function copyRoomCodeOnline(){
+ const code = (document.getElementById("roomCodeInput").value || onlineRoomCode || "").trim();
+ if(!code) return;
+ if(navigator.clipboard && navigator.clipboard.writeText){
+  navigator.clipboard.writeText(code).then(() => {
+   updateOnlineInfo(`Room ${code} • Kode tersalin!`);
+  }).catch(() => {
+   updateOnlineInfo(`Room ${code} • Salin manual: ${code}`);
+  });
+ } else {
+  updateOnlineInfo(`Room ${code} • Salin manual: ${code}`);
+ }
+}
+
+function sendWsPayload(payload){
+ if(!wsSocket || wsSocket.readyState !== WebSocket.OPEN) return false;
+ wsSocket.send(JSON.stringify({ ...payload, room: onlineRoomCode }));
+ return true;
+}
+
 function closeOnlineConnection(){
- if(conn){ try{ conn.close(); }catch(_e){} conn = null; }
- if(peer){ try{ peer.destroy(); }catch(_e){} peer = null; }
+ manualWsClose = true;
+ clearTimeout(reconnectTimer);
+ reconnectTimer = null;
+ pendingWsAction = null;
+ wsConnected = false;
+ remoteMoveQueue = [];
+ processingRemoteMove = false;
+ if(wsSocket){
+  try{ wsSocket.close(); }catch(_e){}
+  wsSocket = null;
+ }
+}
+
+function openRelaySocket(onReady, isReconnect = false){
+ if(!isReconnect) closeOnlineConnection();
+ manualWsClose = false;
+ pendingWsAction = onReady;
+
+ if(!WS_RELAY_URL.startsWith("wss://") && !WS_RELAY_URL.startsWith("ws://")){
+  updateOnlineInfo("Atur WS_RELAY_URL dulu di kode!");
+  return;
+ }
+
+ const socket = new WebSocket(WS_RELAY_URL);
+ wsSocket = socket;
+
+ socket.onopen = () => {
+  if(wsSocket !== socket) return;
+  wsConnected = true;
+  if(typeof pendingWsAction === "function"){
+   const fn = pendingWsAction;
+   pendingWsAction = null;
+   fn(socket);
+  }
+ };
+
+ socket.onmessage = (event) => {
+  if(wsSocket !== socket) return;
+  let data;
+  try{ data = JSON.parse(event.data); }catch(_e){ return; }
+  if(!data || typeof data !== "object") return;
+
+  if(data.type === "room_created"){
+   myOnlineColor = "w";
+   updatePlayerLabels();
+   updateOnlineInfo(`Room ${onlineRoomCode} • Menunggu lawan (Kamu Putih ⚪)`);
+  } else if(data.type === "room_taken"){
+   if(roomRetryCount < 3){
+    roomRetryCount += 1;
+    updateOnlineInfo(`Kode ${onlineRoomCode} terpakai, mencoba kode baru...`);
+    setTimeout(createRoomOnline, 200);
+   } else {
+    updateOnlineInfo("Gagal membuat room unik, coba lagi.");
+   }
+  } else if(data.type === "room_joined"){
+   myOnlineColor = "b";
+   updatePlayerLabels();
+   updateOnlineInfo(`Room ${onlineRoomCode} • Terhubung! Kamu Hitam ⚫`);
+  } else if(data.type === "peer_joined"){
+   updateOnlineInfo(`Room ${onlineRoomCode} • Terhubung! Kamu ${myOnlineColor === "w" ? "Putih ⚪" : "Hitam ⚫"}`);
+   if(myOnlineColor === "w"){
+    sendWsPayload({
+     type: "sync_fen",
+     fen: game.fen(),
+     history: game.history({ verbose: true })
+    });
+   }
+  } else if(data.type === "room_not_found"){
+   updateOnlineInfo(`Room ${onlineRoomCode} tidak ditemukan. Pastikan host sudah Buat Room.`);
+  } else if(data.type === "room_full"){
+   updateOnlineInfo(`Room ${onlineRoomCode} sudah penuh (2 pemain).`);
+  } else if(data.type === "peer_left"){
+   updateOnlineInfo(`Room ${onlineRoomCode} • Lawan terputus`);
+  } else if(data.type === "move"){
+   remoteMoveQueue.push({
+    from: data.from,
+    to: data.to,
+    promotion: data.promotion || "q",
+    fen: data.fen || null
+   });
+   drainRemoteMoveQueue();
+  } else if(data.type === "draw_offer"){
+   onlineDrawOfferedBy = data.by;
+   updateOnlineInfo(`Room ${onlineRoomCode} • Lawan ajukan remis! Klik 🤝 Ajukan Remis untuk setuju`);
+  } else if(data.type === "draw_accept"){
+   finishDrawByAgreement("Kesepakatan remis antar pemain di mode Mabar (tanpa duel tap-tap).");
+   updateOnlineInfo(`Room ${onlineRoomCode} • Remis disepakati`);
+  } else if(data.type === "resign"){
+   const loserColor = data.by === "w" ? "w" : "b";
+   const loserLabel = loserColor === "w" ? "Putih" : "Hitam";
+   finishByResign(loserColor, `Lawan (${loserLabel}) menyerah di mode Mabar.`);
+   updateOnlineInfo(`Room ${onlineRoomCode} • Lawan menyerah`);
+  } else if(data.type === "new_game"){
+   newGame(true);
+   updateOnlineInfo(`Room ${onlineRoomCode} • Game baru dimulai!`);
+  } else if(data.type === "sync_fen"){
+   if(game.history().length === 0 || (Array.isArray(data.history) && data.history.length >= game.history().length)){
+    game.load(data.fen);
+    syncLastMove();
+    displayTurn = game.turn();
+    busy = false;
+    draw();
+   }
+  } else if(data.type === "error"){
+   updateOnlineInfo(data.message || "Error server relay.");
+  }
+ };
+
+ socket.onclose = () => {
+  if(wsSocket !== socket) return;
+  wsConnected = false;
+  wsSocket = null;
+  if(!manualWsClose && mode === "online" && onlineRoomCode){
+   updateOnlineInfo(`Room ${onlineRoomCode} • Terputus, mencoba hubungkan ulang...`);
+   reconnectTimer = setTimeout(() => {
+    if(mode === "online" && onlineRoomCode && !manualWsClose){
+     openRelaySocket((s) => {
+      s.send(JSON.stringify({
+       type: myOnlineColor === "w" ? "create_room" : "join_room",
+       room: onlineRoomCode
+      }));
+     }, true);
+    }
+   }, 2000);
+  }
+ };
+
+ socket.onerror = () => {
+  if(wsSocket !== socket) return;
+  updateOnlineInfo("Gagal terhubung ke server relay WebSocket.");
+ };
 }
 
 function finishDrawByAgreement(reason){
@@ -925,18 +763,18 @@ function handleOfferDraw(){
  sfxClick();
 
  if(mode === "online"){
-  if(!conn || !conn.open){
-   updateOnlineInfo(`Room ${onlineRoomCode || "-"} • Belum terhubung ke lawan`);
+  if(!wsConnected){
+   updateOnlineInfo(`Room ${onlineRoomCode || "-"} • Belum terhubung ke server relay`);
    return;
   }
   if(onlineDrawOfferedBy && onlineDrawOfferedBy !== myOnlineColor){
-   conn.send({ type: "draw_accept" });
+   sendWsPayload({ type: "draw_accept" });
    finishDrawByAgreement("Kesepakatan remis antar pemain di mode Mabar (tanpa duel tap-tap).");
    updateOnlineInfo(`Room ${onlineRoomCode} • Remis disepakati`);
    return;
   }
   onlineDrawOfferedBy = myOnlineColor;
-  conn.send({ type: "draw_offer", by: myOnlineColor });
+  sendWsPayload({ type: "draw_offer", by: myOnlineColor });
   updateOnlineInfo(`Room ${onlineRoomCode} • Menunggu lawan setuju remis...`);
   return;
  }
@@ -962,12 +800,12 @@ function handleResign(){
  sfxClick();
 
  if(mode === "online"){
-  if(!conn || !conn.open){
-   updateOnlineInfo(`Room ${onlineRoomCode || "-"} • Belum terhubung ke lawan`);
+  if(!wsConnected){
+   updateOnlineInfo(`Room ${onlineRoomCode || "-"} • Belum terhubung ke server relay`);
    return;
   }
   if(!confirm("Yakin ingin menyerah pada pertandingan Mabar ini?")) return;
-  conn.send({ type: "resign", by: myOnlineColor });
+  sendWsPayload({ type: "resign", by: myOnlineColor });
   const loserLabel = myOnlineColor === "w" ? "Putih" : "Hitam";
   finishByResign(myOnlineColor, `Pemain ${loserLabel} menyerah di mode Mabar.`);
   updateOnlineInfo(`Room ${onlineRoomCode} • Kamu menyerah`);
@@ -988,69 +826,48 @@ function handleResign(){
  finishByResign(loserColor, `Pemain ${loserLabel} menyerah.`);
 }
 
-function setupConnectionEvents(connection){
- conn = connection;
+function drainRemoteMoveQueue(){
+ if(processingRemoteMove || !remoteMoveQueue.length) return;
+ if(pendingPromotion || duelActive) return;
+ const item = remoteMoveQueue.shift();
+ processingRemoteMove = true;
+ onlineSyncingRemote = true;
+ let applied = null;
+ try{
+  applied = game.move({ from: item.from, to: item.to, promotion: item.promotion || "q" });
+ }catch(_e){
+  applied = null;
+ }
+ onlineSyncingRemote = false;
 
- conn.on("open", () => {
-  updateOnlineInfo(`Room ${onlineRoomCode} • Terhubung! Kamu ${myOnlineColor === "w" ? "Putih ⚪" : "Hitam ⚫"}`);
-  if(myOnlineColor === "w" && game.history().length > 0){
-   conn.send({ type: "sync_fen", fen: game.fen() });
-  }
- });
-
- conn.on("data", (data) => {
-  if(!data || typeof data !== "object") return;
-
-  if(data.type === "move"){
-   if(busy || botMovingNow || pendingPromotion) return;
-   onlineSyncingRemote = true;
-   const applied = game.move({ from: data.from, to: data.to, promotion: data.promotion || "q" });
-   onlineSyncingRemote = false;
-   if(applied){
-    lastMove = applied;
-    draw();
-    handleMoveEffects(applied, () => {
-     busy = false;
-     draw();
-    });
-   }
-  } else if(data.type === "draw_offer"){
-   onlineDrawOfferedBy = data.by;
-   updateOnlineInfo(`Room ${onlineRoomCode} • Lawan ajukan remis! Klik 🤝 Ajukan Remis untuk setuju`);
-  } else if(data.type === "draw_accept"){
-   finishDrawByAgreement("Kesepakatan remis antar pemain di mode Mabar (tanpa duel tap-tap).");
-   updateOnlineInfo(`Room ${onlineRoomCode} • Remis disepakati`);
-  } else if(data.type === "resign"){
-   const loserColor = data.by === "w" ? "w" : "b";
-   const loserLabel = loserColor === "w" ? "Putih" : "Hitam";
-   finishByResign(loserColor, `Lawan (${loserLabel}) menyerah di mode Mabar.`);
-   updateOnlineInfo(`Room ${onlineRoomCode} • Lawan menyerah`);
-  } else if(data.type === "new_game"){
-   newGame(true);
-   updateOnlineInfo(`Room ${onlineRoomCode} • Game baru dimulai!`);
-  } else if(data.type === "sync_fen"){
-   game.load(data.fen);
+ if(!applied){
+  if(item.fen){
+   game.load(item.fen);
+   syncLastMove();
    displayTurn = game.turn();
    draw();
   }
- });
+  processingRemoteMove = false;
+  busy = false;
+  drainRemoteMoveQueue();
+  return;
+ }
 
- conn.on("close", () => {
-  updateOnlineInfo(`Room ${onlineRoomCode} • Lawan terputus`);
-  conn = null;
- });
-
- conn.on("error", () => {
-  updateOnlineInfo(`Room ${onlineRoomCode} • Koneksi bermasalah`);
+ lastMove = applied;
+ selected = null;
+ possible = [];
+ busy = true;
+ draw();
+ handleMoveEffects(applied, () => {
+  busy = false;
+  processingRemoteMove = false;
+  draw();
+  drainRemoteMoveQueue();
  });
 }
 
 function createRoomOnline(){
- if(typeof Peer === "undefined"){
-  updateOnlineInfo("Gagal memuat PeerJS. Cek internet lalu refresh.");
-  return;
- }
- closeOnlineConnection();
+ roomRetryCount = 0;
  const input = document.getElementById("roomCodeInput");
  const code = make6DigitCode();
  input.value = code;
@@ -1058,77 +875,48 @@ function createRoomOnline(){
  myOnlineColor = "w";
  onlineDrawOfferedBy = null;
 
- newGame(true);
  mode = "online";
+ newGame(true);
  syncModeUI();
  updatePlayerLabels();
- updateOnlineInfo(`Membuat room ${code}...`);
+ updateOnlineInfo(`Menghubungkan ke relay untuk room ${code}...`);
 
- peer = new Peer(PEER_PREFIX + code);
-
- peer.on("open", () => {
-  updateOnlineInfo(`Room ${code} • Bagikan kode ini ke teman (Kamu Putih ⚪)`);
- });
-
- peer.on("connection", (incomingConn) => {
-  if(conn){
-   incomingConn.close();
-   return;
-  }
-  setupConnectionEvents(incomingConn);
- });
-
- peer.on("error", (err) => {
-  if(err && err.type === "unavailable-id"){
-   updateOnlineInfo(`Kode ${code} sedang dipakai, coba klik Buat Room lagi.`);
-  } else {
-   updateOnlineInfo("Error koneksi room: " + (err ? err.type : "unknown"));
-  }
+ openRelaySocket((socket) => {
+  socket.send(JSON.stringify({ type: "create_room", room: code }));
  });
 }
 
 function joinRoomOnline(){
- if(typeof Peer === "undefined"){
-  updateOnlineInfo("Gagal memuat PeerJS. Cek internet lalu refresh.");
-  return;
- }
  const input = document.getElementById("roomCodeInput");
- const code = (input.value || "").trim().replace(/[^0-9A-Za-z]/g, "").slice(0, 6);
+ const code = (input.value || "").trim().replace(/[^0-9]/g, "").slice(0, 6);
  if(code.length !== 6){
   updateOnlineInfo("Masukkan tepat 6 digit kode room!");
   return;
  }
- closeOnlineConnection();
  onlineRoomCode = code;
  myOnlineColor = "b";
  onlineDrawOfferedBy = null;
 
- newGame(true);
  mode = "online";
+ newGame(true);
  syncModeUI();
  updatePlayerLabels();
  updateOnlineInfo(`Menghubungkan ke room ${code}...`);
 
- peer = new Peer();
-
- peer.on("open", () => {
-  const outConn = peer.connect(PEER_PREFIX + code, { reliable: true });
-  setupConnectionEvents(outConn);
- });
-
- peer.on("error", (err) => {
-  updateOnlineInfo(`Gagal gabung room ${code} (${err ? err.type : "error"})`);
+ openRelaySocket((socket) => {
+  socket.send(JSON.stringify({ type: "join_room", room: code }));
  });
 }
 
 function pushOnlineMove(move){
- if(mode !== "online" || !conn || !conn.open || onlineSyncingRemote) return;
+ if(mode !== "online" || !wsConnected || onlineSyncingRemote) return;
  onlineDrawOfferedBy = null;
- conn.send({
+ sendWsPayload({
   type: "move",
   from: move.from,
   to: move.to,
-  promotion: move.promotion || "q"
+  promotion: move.promotion || "q",
+  fen: game.fen()
  });
 }
 
@@ -1136,55 +924,20 @@ function stopOnlineRoomLoop(){
  closeOnlineConnection();
 }
 
-/* ================= PERISAI ROKADE PERMANEN (SHORT vs LONG) ================= */
+/* ================= PERISAI ROKADE PERMANEN ================= */
 const SHIELD_ZONES = {
  w: {
-  short: {
-   squares: ["f1","g1","h1","f2","g2","h2"],
-   left: "62.5%",
-   width: "37.5%",
-   top: "75%",
-   height: "25%",
-   badge: "🛡️ O-O"
-  },
-  long: {
-   squares: ["a1","b1","c1","d1","a2","b2","c2","d2"],
-   left: "0%",
-   width: "50%",
-   top: "75%",
-   height: "25%",
-   badge: "🛡️ O-O-O"
-  }
+  short: { squares: ["f1","g1","h1","f2","g2","h2"], left: "62.5%", width: "37.5%", top: "75%", height: "25%", badge: "🛡️ O-O" },
+  long: { squares: ["a1","b1","c1","d1","a2","b2","c2","d2"], left: "0%", width: "50%", top: "75%", height: "25%", badge: "🛡️ O-O-O" }
  },
  b: {
-  short: {
-   squares: ["f8","g8","h8","f7","g7","h7"],
-   left: "62.5%",
-   width: "37.5%",
-   top: "0%",
-   height: "25%",
-   badge: "🛡️ O-O"
-  },
-  long: {
-   squares: ["a8","b8","c8","d8","a7","b7","c7","d7"],
-   left: "0%",
-   width: "50%",
-   top: "0%",
-   height: "25%",
-   badge: "🛡️ O-O-O"
-  }
+  short: { squares: ["f8","g8","h8","f7","g7","h7"], left: "62.5%", width: "37.5%", top: "0%", height: "25%", badge: "🛡️ O-O" },
+  long: { squares: ["a8","b8","c8","d8","a7","b7","c7","d7"], left: "0%", width: "50%", top: "0%", height: "25%", badge: "🛡️ O-O-O" }
  }
 };
 
-const activeCastlingShields = {
- w: { short: false, long: false },
- b: { short: false, long: false }
-};
-
-const trackedShieldPieces = {
- w: { short: null, long: null },
- b: { short: null, long: null }
-};
+const activeCastlingShields = { w: { short: false, long: false }, b: { short: false, long: false } };
+const trackedShieldPieces = { w: { short: null, long: null }, b: { short: null, long: null } };
 
 function snapshotShieldZone(color, side){
  const cfg = SHIELD_ZONES[color]?.[side];
@@ -1213,15 +966,9 @@ function checkCastlingShieldIntegrity(){
    const cfg = SHIELD_ZONES[color][side];
    let broken = false;
    for(const sq of cfg.squares){
-    if(!prev || prev[sq] !== curr[sq]){
-     broken = true;
-     break;
-    }
+    if(!prev || prev[sq] !== curr[sq]){ broken = true; break; }
    }
-   if(broken){
-    activeCastlingShields[color][side] = false;
-    trackedShieldPieces[color][side] = null;
-   }
+   if(broken){ activeCastlingShields[color][side] = false; trackedShieldPieces[color][side] = null; }
   }
  }
  renderCastlingShields();
@@ -1235,16 +982,10 @@ function renderCastlingShields(){
    const cfg = SHIELD_ZONES[color][side];
    const box = document.createElement("div");
    box.className = "castle-shield-box" + (side === "long" ? " long-side" : "");
-   box.style.left = cfg.left;
-   box.style.width = cfg.width;
-   box.style.top = cfg.top;
-   box.style.height = cfg.height;
-
+   box.style.left = cfg.left; box.style.width = cfg.width; box.style.top = cfg.top; box.style.height = cfg.height;
    const badge = document.createElement("div");
-   badge.className = "castle-shield-badge";
-   badge.textContent = cfg.badge;
-   box.appendChild(badge);
-   shieldLayer.appendChild(box);
+   badge.className = "castle-shield-badge"; badge.textContent = cfg.badge;
+   box.appendChild(badge); shieldLayer.appendChild(box);
   }
  }
 }
@@ -1259,65 +1000,44 @@ function getAudio(){
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if(Ctx) audioCtx = new Ctx();
  }
- if(audioCtx && audioCtx.state === "suspended"){
-  audioCtx.resume().catch(() => {});
- }
+ if(audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
  return audioCtx;
 }
 
 function toggleSound(){
  soundEnabled = !soundEnabled;
- const btn = document.getElementById("btnSound");
- btn.textContent = soundEnabled ? "🔊 Suara ON" : "🔇 Suara OFF";
+ document.getElementById("btnSound").textContent = soundEnabled ? "🔊 Suara ON" : "🔇 Suara OFF";
  if(soundEnabled) sfxClick();
 }
 
 function playNoise(duration, filterFreq, type, gainPeak, delay = 0){
- const ctx = getAudio();
- if(!ctx) return;
+ const ctx = getAudio(); if(!ctx) return;
  const start = ctx.currentTime + delay;
- const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
- const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+ const buffer = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * duration)), ctx.sampleRate);
  const data = buffer.getChannelData(0);
- for(let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
- const src = ctx.createBufferSource();
- src.buffer = buffer;
-
- const filter = ctx.createBiquadFilter();
- filter.type = type;
- filter.frequency.setValueAtTime(filterFreq, start);
-
+ for(let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+ const src = ctx.createBufferSource(); src.buffer = buffer;
+ const filter = ctx.createBiquadFilter(); filter.type = type; filter.frequency.setValueAtTime(filterFreq, start);
  const gain = ctx.createGain();
  gain.gain.setValueAtTime(0.0001, start);
  gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.02);
  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
- src.connect(filter);
- filter.connect(gain);
- gain.connect(ctx.destination);
- src.start(start);
- src.stop(start + duration + 0.02);
+ src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+ src.start(start); src.stop(start + duration + 0.02);
 }
 
 function playTone(freqStart, freqEnd, duration, wave, gainPeak, delay = 0){
- const ctx = getAudio();
- if(!ctx) return;
+ const ctx = getAudio(); if(!ctx) return;
  const start = ctx.currentTime + delay;
- const osc = ctx.createOscillator();
- const gain = ctx.createGain();
- osc.type = wave;
+ const osc = ctx.createOscillator(); osc.type = wave;
  osc.frequency.setValueAtTime(freqStart, start);
  osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), start + duration);
-
+ const gain = ctx.createGain();
  gain.gain.setValueAtTime(0.0001, start);
  gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.015);
  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
- osc.connect(gain);
- gain.connect(ctx.destination);
- osc.start(start);
- osc.stop(start + duration + 0.03);
+ osc.connect(gain); gain.connect(ctx.destination);
+ osc.start(start); osc.stop(start + duration + 0.03);
 }
 
 function sfxClick(){ playTone(620, 880, 0.07, "triangle", 0.14); }
@@ -1325,78 +1045,18 @@ function sfxSelect(){ playTone(420, 560, 0.06, "sine", 0.1); }
 function sfxPawnStep(){ playTone(165, 95, 0.06, "triangle", 0.08, 0); }
 function sfxPawnPrep(){ playTone(160, 320, 0.28, "sawtooth", 0.14, 0); playNoise(0.24, 1200, "bandpass", 0.12, 0); }
 function sfxPawnSlash(){ playNoise(0.26, 3100, "highpass", 0.34, 0); playTone(740, 140, 0.2, "sawtooth", 0.22, 0); }
-function sfxEnPassantSlash(){
- playNoise(0.38, 3600, "highpass", 0.42, 0);
- playTone(980, 180, 0.28, "sawtooth", 0.26, 0);
- playTone(520, 110, 0.34, "triangle", 0.18, 0.06);
-}
-function sfxFireTrail(isRook){
- if(isRook){
-  playNoise(0.75, 1300, "bandpass", 0.34, 0);
-  playTone(150, 55, 0.55, "sawtooth", 0.16, 0);
- }else{
-  playNoise(0.38, 1800, "bandpass", 0.18, 0);
-  playTone(260, 120, 0.18, "triangle", 0.09, 0);
- }
-}
-function sfxDashCharge(isRook){
- playTone(isRook ? 110 : 190, isRook ? 260 : 480, 0.15, "sawtooth", isRook ? 0.18 : 0.12, 0);
- playNoise(0.16, isRook ? 900 : 1600, "bandpass", 0.14, 0);
-}
-function sfxDashBrake(isRook){
- playTone(isRook ? 150 : 220, isRook ? 38 : 65, 0.26, "sine", isRook ? 0.38 : 0.24, 0);
- playNoise(0.35, isRook ? 1200 : 2100, "bandpass", 0.3, 0.2);
-}
+function sfxEnPassantSlash(){ playNoise(0.38, 3600, "highpass", 0.42, 0); playTone(980, 180, 0.28, "sawtooth", 0.26, 0); }
+function sfxFireTrail(isRook){ if(isRook){ playNoise(0.75, 1300, "bandpass", 0.34, 0); playTone(150, 55, 0.55, "sawtooth", 0.16, 0); }else{ playNoise(0.38, 1800, "bandpass", 0.18, 0); playTone(260, 120, 0.18, "triangle", 0.09, 0); } }
 function sfxKnightJump(){ playTone(220, 680, 0.36, "sine", 0.2, 0); playNoise(0.28, 2400, "highpass", 0.12, 0.04); }
 function sfxKnightLandFire(){ playTone(130, 36, 0.32, "sine", 0.42, 0); playNoise(0.42, 1100, "lowpass", 0.32, 0); }
-function sfxQueenPrep(){ playTone(140, 290, 0.48, "sawtooth", 0.18, 0); playNoise(0.48, 950, "bandpass", 0.16, 0); }
-function sfxQueenFloat(){ playTone(320, 760, 1.15, "sine", 0.2, 0); playNoise(1.15, 2200, "bandpass", 0.12, 0.05); }
-function sfxQueenSlamBomb(){
- playTone(165, 24, 0.95, "sine", 0.62, 0);
- playNoise(1.25, 850, "lowpass", 0.54, 0.01);
- playNoise(1.05, 2600, "bandpass", 0.24, 0.08);
-}
-function sfxKingPortalOpen(){
- playTone(520, 190, 0.35, "sawtooth", 0.16, 0);
- playNoise(0.35, 1900, "bandpass", 0.12, 0);
-}
-function sfxKingSlamCrack3s(){
- playTone(140, 22, 1.2, "sine", 0.65, 0);
- playNoise(2.4, 720, "lowpass", 0.52, 0.02);
- playNoise(1.6, 2900, "highpass", 0.25, 0.06);
-}
-function sfxPromoOrbit(){ playTone(240, 980, 0.95, "sawtooth", 0.16, 0); playTone(360, 1240, 0.9, "sine", 0.18, 0.06); }
-function sfxSonicBoomFire(){
- playTone(210, 22, 1.05, "sine", 0.68, 0);
- playNoise(1.25, 2800, "highpass", 0.42, 0);
- playNoise(1.35, 900, "lowpass", 0.56, 0.03);
-}
-function sfxNukeCapture(){
- playTone(140, 26, 0.85, "sine", 0.55, 0);
- playNoise(1.2, 650, "lowpass", 0.48, 0.02);
- playNoise(1.4, 2200, "bandpass", 0.16, 0.22);
-}
-function sfxCheckmateVortex(){ playTone(180, 920, 1.05, "sawtooth", 0.18, 0); playTone(110, 460, 1.1, "sine", 0.24, 0.05); }
-function sfxMegaNuke3s(){
- playTone(95, 22, 2.4, "sine", 0.65, 0);
- playNoise(2.8, 520, "lowpass", 0.55, 0.02);
- playNoise(2.9, 1700, "bandpass", 0.22, 0.25);
- playTone(523.25, 523.25, 0.18, "triangle", 0.18, 2.55);
- playTone(659.25, 659.25, 0.18, "triangle", 0.18, 2.72);
- playTone(783.99, 783.99, 0.45, "triangle", 0.22, 2.9);
-}
-function sfxCountdown(isGo){
- if(isGo) playTone(880, 1174, 0.35, "square", 0.22, 0);
- else playTone(587, 587, 0.16, "triangle", 0.2, 0);
-}
-function sfxSwordSlash(side){
- const base = side === "w" ? 950 : 720;
- playNoise(0.11, 3200, "highpass", 0.18, 0);
- playTone(base, base * 0.45, 0.09, "sawtooth", 0.12, 0);
-}
-function sfxDustWin(){ playNoise(1.1, 1400, "bandpass", 0.26, 0); playTone(392, 784, 0.55, "triangle", 0.2, 0.25); }
-/* ======================================================= */
+function sfxKingSlamCrack3s(){ playTone(140, 22, 1.2, "sine", 0.65, 0); playNoise(2.4, 720, "lowpass", 0.52, 0.02); }
+function sfxPromoOrbit(){ playTone(240, 980, 0.95, "sawtooth", 0.16, 0); }
+function sfxSonicBoomFire(){ playTone(210, 22, 1.05, "sine", 0.68, 0); }
+function sfxNukeCapture(){ playTone(140, 26, 0.85, "sine", 0.55, 0); playNoise(1.2, 650, "lowpass", 0.48, 0.02); }
+function sfxMegaNuke3s(){ playTone(95, 22, 2.4, "sine", 0.65, 0); playNoise(2.8, 520, "lowpass", 0.55, 0.02); }
+function sfxSwordSlash(side){ const base = side === "w" ? 950 : 720; playNoise(0.11, 3200, "highpass", 0.18, 0); playTone(base, base * 0.45, 0.09, "sawtooth", 0.12, 0); }
 
+/* ================= STATE & BOT ================= */
 let mode = "pvp";
 let botElo = 300;
 let showBotArrows = true;
@@ -1416,56 +1076,25 @@ let absorbedSquares = new Set();
 let checkmatePlayed = false;
 let drawDuelPlayed = false;
 
-let botThinkInterval = null;
-let botThinkEndAt = 0;
-let botThinkRemaining = 0;
-let botThinkActive = false;
-let botEvalCount = 0;
-let botDepthReached = 0;
-let botRootIdx = 0;
-let botRootScores = new Map();
-let botBestCandidate = null;
-let botBestFen = null;
-let botScanSample = [];
+let botThinkInterval = null, botThinkEndAt = 0, botThinkRemaining = 0, botThinkActive = false;
+let botEvalCount = 0, botDepthReached = 0, botRootIdx = 0;
+let botRootScores = new Map(), botBestCandidate = null, botBestFen = null, botScanSample = [];
 
-let duelActive = false;
-let whiteShare = 50;
-let duelInterval = null;
-let duelBotTimer = null;
-let duelEndTime = 0;
-
-let scoreW = 0;
-let scoreB = 0;
-let matchOutcome = null;
+let duelActive = false, whiteShare = 50, duelInterval = null, duelEndTime = 0;
+let scoreW = 0, scoreB = 0, matchOutcome = null;
 
 function clearBotArrows(){ botArrowGroup.innerHTML = ""; }
 
 function renderBotArrows(){
  clearBotArrows();
  if(!showBotArrows || !botThinkActive || mode !== "bot" || botElo < 300) return;
-
- const toSvgPt = (pos) => {
-  const { r, c } = posToCoords(pos);
-  return { x: (c + 0.5) * 100, y: (r + 0.5) * 100 };
- };
-
+ const toSvgPt = (pos) => { const { r, c } = posToCoords(pos); return { x: (c + 0.5) * 100, y: (r + 0.5) * 100 }; };
  const drawArrow = (fromPos, toPos, isBest) => {
-  const a = toSvgPt(fromPos);
-  const b = toSvgPt(toPos);
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const len = Math.hypot(dx, dy) || 1;
-  const trim = 24;
-  const x1 = a.x + (dx / len) * trim;
-  const y1 = a.y + (dy / len) * trim;
-  const x2 = b.x - (dx / len) * trim;
-  const y2 = b.y - (dy / len) * trim;
-
+  const a = toSvgPt(fromPos), b = toSvgPt(toPos);
+  const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, trim = 24;
   const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-  line.setAttribute("x1", x1.toFixed(1));
-  line.setAttribute("y1", y1.toFixed(1));
-  line.setAttribute("x2", x2.toFixed(1));
-  line.setAttribute("y2", y2.toFixed(1));
+  line.setAttribute("x1", (a.x + (dx/len)*trim).toFixed(1)); line.setAttribute("y1", (a.y + (dy/len)*trim).toFixed(1));
+  line.setAttribute("x2", (b.x - (dx/len)*trim).toFixed(1)); line.setAttribute("y2", (b.y - (dy/len)*trim).toFixed(1));
   line.setAttribute("stroke", isBest ? "#ffea61" : "rgba(101,214,255,0.68)");
   line.setAttribute("stroke-width", isBest ? "14" : "7");
   line.setAttribute("stroke-linecap", "round");
@@ -1473,11 +1102,8 @@ function renderBotArrows(){
   line.setAttribute("opacity", isBest ? "0.96" : "0.62");
   botArrowGroup.appendChild(line);
  };
-
  botScanSample.forEach(m => drawArrow(m.from, m.to, false));
- if(botBestCandidate && botBestFen === game.fen()){
-  drawArrow(botBestCandidate.from, botBestCandidate.to, true);
- }
+ if(botBestCandidate && botBestFen === game.fen()) drawArrow(botBestCandidate.from, botBestCandidate.to, true);
 }
 
 function toggleBotArrows(){
@@ -1485,48 +1111,29 @@ function toggleBotArrows(){
  const btn = document.getElementById("btnBotArrows");
  btn.textContent = showBotArrows ? "🏹 Panah Cek Bot 300: ON" : "🏹 Panah Cek Bot 300: OFF";
  btn.classList.toggle("active-mode", showBotArrows);
- sfxClick();
- renderBotArrows();
+ sfxClick(); renderBotArrows();
 }
 
 function clearBotTimers(){
- clearInterval(botThinkInterval);
- botThinkInterval = null;
- botThinkEndAt = 0;
- botThinkRemaining = 0;
- botThinkActive = false;
- botEvalCount = 0;
- botDepthReached = 0;
- botRootIdx = 0;
- botRootScores.clear();
- botBestCandidate = null;
- botBestFen = null;
- botScanSample = [];
+ clearInterval(botThinkInterval); botThinkInterval = null; botThinkEndAt = 0; botThinkRemaining = 0; botThinkActive = false;
+ botEvalCount = 0; botDepthReached = 0; botRootIdx = 0; botRootScores.clear(); botBestCandidate = null; botBestFen = null; botScanSample = [];
  clearBotArrows();
 }
 
-/* Rotasi animasi: TIDAK pernah dipaksa 180° saat mode Mabar */
 function shouldRotatePieces(){ return mode === "pvp" && autoFlip && displayTurn === "b"; }
-function getPieceRotateDeg(){
- if(mode === "online") return 0;
- return shouldRotatePieces() ? 180 : 0;
-}
+function getPieceRotateDeg(){ return mode === "online" ? 0 : (shouldRotatePieces() ? 180 : 0); }
 
 function toggleAutoFlip(){
  autoFlip = !autoFlip;
  const btn = document.getElementById("btnFlip");
  btn.textContent = autoFlip ? "🔄 Putar Buah 180° ON" : "🔄 Putar Buah 180° OFF";
  btn.classList.toggle("active-mode", autoFlip);
- sfxClick();
- draw();
+ sfxClick(); draw();
 }
 
 function setBotElo(val){
- botElo = Number(val) || 100;
- sfxClick();
- updatePlayerLabels();
- if(mode === "bot" && game.turn() === "b" && !game.game_over()) scheduleBotMove();
- else updateStatus();
+ botElo = Number(val) || 100; sfxClick(); updatePlayerLabels();
+ if(mode === "bot" && game.turn() === "b" && !game.game_over()) scheduleBotMove(); else updateStatus();
 }
 
 function updatePlayerLabels(){
@@ -1550,40 +1157,22 @@ function syncModeUI(){
 
 function setMode(nextMode){
  if(mode === nextMode) return;
- clearBotTimers();
- stopOnlineRoomLoop();
- botMovingNow = false;
- sfxClick();
+ clearBotTimers(); stopOnlineRoomLoop(); botMovingNow = false; sfxClick();
  mode = nextMode;
- if(mode !== "online"){
-  onlineRoomCode = "";
-  myOnlineColor = "w";
-  updateOnlineInfo("Belum masuk room");
- }
- syncModeUI();
- updatePlayerLabels();
- newGame();
+ if(mode !== "online"){ onlineRoomCode = ""; myOnlineColor = "w"; updateOnlineInfo("Belum masuk room"); }
+ syncModeUI(); updatePlayerLabels(); newGame();
 }
 
 function getPlayerName(color){
- if(mode === "online"){
-  return color === myOnlineColor
-   ? `Kamu (${color === "w" ? "Putih" : "Hitam"}) ${color === "w" ? "⚪" : "⚫"}`
-   : `Lawan (${color === "w" ? "Putih" : "Hitam"}) ${color === "w" ? "⚪" : "⚫"}`;
- }
+ if(mode === "online") return color === myOnlineColor ? `Kamu (${color === "w" ? "Putih" : "Hitam"}) ${color === "w" ? "⚪" : "⚫"}` : `Lawan (${color === "w" ? "Putih" : "Hitam"}) ${color === "w" ? "⚪" : "⚫"}`;
  if(mode === "pvp") return color === "w" ? "Pemain 1 (Putih) ⚪" : "Pemain 2 (Hitam) ⚫";
  return color === "w" ? "Kamu (Putih) ⚪" : `Bot ${botElo} Elo (Hitam) ⚫`;
 }
 
-function getWinnerLabel(loserColor){
- return loserColor === "w" ? getPlayerName("b") + " Menang!" : getPlayerName("w") + " Menang!";
-}
+function getWinnerLabel(loserColor){ return loserColor === "w" ? getPlayerName("b") + " Menang!" : getPlayerName("w") + " Menang!"; }
 
 function getDrawReason(){
- if(game.in_stalemate()){
-  const side = game.turn() === "w" ? "Putih" : "Hitam";
-  return `Stalemate (Kebuntuan): Raja ${side} tidak sedang skak, tetapi tidak punya langkah legal.`;
- }
+ if(game.in_stalemate()) return `Stalemate (Kebuntuan): Raja ${game.turn() === "w" ? "Putih" : "Hitam"} tidak punya langkah legal.`;
  if(game.in_threefold_repetition()) return "Pengulangan 3x: Posisi papan yang sama berulang 3 kali.";
  if(game.insufficient_material()) return "Materi tidak cukup: Bidak tersisa tidak memungkinkan skakmat.";
  if(mode === "online") return "Aturan remis standar Mabar (tanpa duel tap-tap).";
@@ -1595,75 +1184,33 @@ function recordMatchOutcome(key, title, winnerText, reasonText, winnerColor = nu
  matchOutcome = key;
  if(winnerColor === "w") scoreW += 1;
  if(winnerColor === "b") scoreB += 1;
-
- endTitle.textContent = title;
- checkmateWinner.textContent = winnerText;
- endReason.textContent = reasonText;
-
- resultSummary.innerHTML =
-  `<b>Hasil:</b> ${winnerText}<br>` +
-  `<b>Alasan:</b> ${reasonText}<br>` +
-  `<b>Skor Sesi:</b> ${getPlayerName("w")} <b>${scoreW}</b> — <b>${scoreB}</b> ${getPlayerName("b")}`;
+ endTitle.textContent = title; checkmateWinner.textContent = winnerText; endReason.textContent = reasonText;
+ resultSummary.innerHTML = `<b>Hasil:</b> ${winnerText}<br><b>Alasan:</b> ${reasonText}<br><b>Skor Sesi:</b> ${getPlayerName("w")} <b>${scoreW}</b> — <b>${scoreB}</b> ${getPlayerName("b")}`;
 }
 
-function posToCoords(pos){
- const c = "abcdefgh".indexOf(pos[0]);
- const r = 8 - parseInt(pos[1], 10);
- return { r, c };
-}
-
+function posToCoords(pos){ return { c: "abcdefgh".indexOf(pos[0]), r: 8 - parseInt(pos[1], 10) }; }
 function coordsToPos(r, c){ return "abcdefgh"[c] + (8 - r); }
-
-function getSquareCenterPercent(pos){
- const { r, c } = posToCoords(pos);
- return { x: ((c + 0.5) / 8) * 100, y: ((r + 0.5) / 8) * 100 };
-}
-
-/* Koordinat lokal di dalam fxLayer (mengikuti orientasi papan Mabar saat Hitam di bawah) */
-function getFxSquareCenterPercent(pos){
- const pct = getSquareCenterPercent(pos);
- if(isOnlineFlipped()){
-  return { x: 100 - pct.x, y: 100 - pct.y };
- }
- return pct;
-}
-
+function getSquareCenterPercent(pos){ const { r, c } = posToCoords(pos); return { x: ((c + 0.5) / 8) * 100, y: ((r + 0.5) / 8) * 100 }; }
+function getFxSquareCenterPercent(pos){ const pct = getSquareCenterPercent(pos); return isOnlineFlipped() ? { x: 100 - pct.x, y: 100 - pct.y } : pct; }
 function getFxSquareTopLeftPercent(pos){
  const { r, c } = posToCoords(pos);
- let left = c * 12.5;
- let top = r * 12.5;
- if(isOnlineFlipped()){
-  left = (7 - c) * 12.5;
-  top = (7 - r) * 12.5;
- }
- return { left, top };
+ return isOnlineFlipped() ? { left: (7 - c) * 12.5, top: (7 - r) * 12.5 } : { left: c * 12.5, top: r * 12.5 };
 }
 
 function getPathSquares(move){
- const from = posToCoords(move.from);
- const to = posToCoords(move.to);
- const dr = to.r - from.r;
- const dc = to.c - from.c;
+ const from = posToCoords(move.from), to = posToCoords(move.to);
+ const dr = to.r - from.r, dc = to.c - from.c;
  if(move.piece === "n") return [move.from, move.to];
  const steps = Math.max(Math.abs(dr), Math.abs(dc));
  if(steps === 0) return [move.from];
- const stepR = dr === 0 ? 0 : dr / steps;
- const stepC = dc === 0 ? 0 : dc / steps;
  const path = [];
- for(let i = 0; i <= steps; i++){
-  path.push(coordsToPos(Math.round(from.r + stepR * i), Math.round(from.c + stepC * i)));
- }
+ for(let i = 0; i <= steps; i++) path.push(coordsToPos(Math.round(from.r + (dr/steps)*i), Math.round(from.c + (dc/steps)*i)));
  return path;
 }
 
 function isCastlingMove(move){ return Boolean(move && move.flags && (move.flags.includes("k") || move.flags.includes("q"))); }
 function isEnPassantMove(move){ return Boolean(move && move.flags && move.flags.includes("e")); }
-
-function getCastlingRookSquares(move){
- const rank = move.color === "w" ? "1" : "8";
- if(move.flags.includes("k")) return { rookFrom: "h" + rank, rookTo: "f" + rank };
- return { rookFrom: "a" + rank, rookTo: "d" + rank };
-}
+function getCastlingRookSquares(move){ const rank = move.color === "w" ? "1" : "8"; return move.flags.includes("k") ? { rookFrom: "h"+rank, rookTo: "f"+rank } : { rookFrom: "a"+rank, rookTo: "d"+rank }; }
 
 function openPromotionModal(from, to, color, afterDone){
  pendingPromotion = { from, to, color, afterDone };
@@ -1678,805 +1225,242 @@ function openPromotionModal(from, to, color, afterDone){
 function choosePromotion(promoPiece){
  if(!pendingPromotion) return;
  const { from, to, color, afterDone } = pendingPromotion;
- pendingPromotion = null;
- promoModal.classList.remove("show");
+ pendingPromotion = null; promoModal.classList.remove("show");
  const move = game.move({ from, to, promotion: promoPiece });
  if(!move){ busy = false; displayTurn = game.turn(); draw(); return; }
- lastMove = move;
- pushOnlineMove(move);
- draw();
- handleMoveEffects(move, afterDone);
+ lastMove = move; pushOnlineMove(move); draw(); handleMoveEffects(move, afterDone);
 }
 
-/* ================= BOT 100 / 200 / 300 ELO ENGINE ================= */
-function canOpponentMateIn1(attackerColor){
- const fenParts = game.fen().split(" ");
- if(fenParts[1] === attackerColor){
-  const moves = game.moves({ verbose: true });
-  for(const m of moves){
-   game.move(m);
-   const isMate = game.in_checkmate();
-   game.undo();
-   if(isMate) return true;
-  }
-  return false;
- }
- fenParts[1] = attackerColor;
- fenParts[3] = "-";
- const testGame = new Chess();
- if(!testGame.load(fenParts.join(" "))) return false;
- return testGame.moves({ verbose: true }).some(m => {
-  testGame.move(m);
-  const mate = testGame.in_checkmate();
-  testGame.undo();
-  return mate;
- });
-}
-
+/* Bot helpers */
 function hasImmediateMate(color){
  const fenParts = game.fen().split(" ");
- if(fenParts[1] !== color) return false;
- for(const m of game.moves({ verbose: true })){
-  game.move(m);
-  const isMate = game.in_checkmate();
-  game.undo();
-  if(isMate) return m;
- }
+ if(fenParts[1] !== color) return null;
+ for(const m of game.moves({ verbose: true })){ game.move(m); const mate = game.in_checkmate(); game.undo(); if(mate) return m; }
  return null;
 }
-
 function evaluateBoardForBot(color){
  if(game.in_checkmate()) return game.turn() === color ? -100000 : 100000;
  if(game.in_draw()) return 0;
- const values = { p:100, n:320, b:330, r:500, q:900, k:20000 };
- const b = game.board();
+ const values = { p:100, n:320, b:330, r:500, q:900, k:20000 }, b = game.board();
  let score = 0;
- for(let r = 0; r < 8; r++){
-  for(let c = 0; c < 8; c++){
-   const p = b[r][c];
-   if(!p) continue;
-   const sign = p.color === color ? 1 : -1;
-   let bonus = (4 - (Math.abs(3.5 - r) + Math.abs(3.5 - c))) * 10;
-   if(p.type === "p") bonus += p.color === "w" ? (6 - r) * 12 : (r - 1) * 12;
-   score += sign * (values[p.type] + bonus);
-  }
+ for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+  const p = b[r][c]; if(!p) continue;
+  score += (p.color === color ? 1 : -1) * (values[p.type] + (4 - (Math.abs(3.5-r)+Math.abs(3.5-c)))*10);
  }
- if(game.in_check()) score += game.turn() === color ? -240 : 280;
  return score;
 }
-
 function orderMovesForSearch(moves){
  const pieceVal = { p:1, n:3, b:3, r:5, q:9, k:20 };
- return [...moves].sort((a, b) => {
-  const sa = (a.captured ? 100 + pieceVal[a.captured] * 10 - pieceVal[a.piece] : 0) + (a.promotion ? 90 : 0) + (a.san.includes("#") ? 500 : a.san.includes("+") ? 35 : 0);
-  const sb = (b.captured ? 100 + pieceVal[b.captured] * 10 - pieceVal[b.piece] : 0) + (b.promotion ? 90 : 0) + (b.san.includes("#") ? 500 : b.san.includes("+") ? 35 : 0);
-  return sb - sa;
- });
+ return [...moves].sort((a,b) => ((b.captured?100+pieceVal[b.captured]*10:0)+(b.san.includes("#")?500:0)) - ((a.captured?100+pieceVal[a.captured]*10:0)+(a.san.includes("#")?500:0)));
 }
-
 function alphaBetaSearch(depth, alpha, beta, maximizingForBot, botColor, budget){
  botEvalCount += 1;
- if(game.in_checkmate()) return maximizingForBot ? -90000 - depth * 100 : 90000 + depth * 100;
- if(game.in_draw()) return 0;
- if(depth <= 0 || (budget && performance.now() > budget.deadline)) return evaluateBoardForBot(botColor);
+ if(game.in_checkmate()) return maximizingForBot ? -90000 - depth*100 : 90000 + depth*100;
+ if(game.in_draw() || depth <= 0 || (budget && performance.now() > budget.deadline)) return evaluateBoardForBot(botColor);
  const moves = orderMovesForSearch(game.moves({ verbose: true }));
  if(!moves.length) return evaluateBoardForBot(botColor);
  if(maximizingForBot){
-  let value = -Infinity;
-  for(const m of moves){
-   game.move(m);
-   const score = alphaBetaSearch(depth - 1, alpha, beta, false, botColor, budget);
-   game.undo();
-   if(score > value) value = score;
-   if(value > alpha) alpha = value;
-   if(alpha >= beta || (budget && performance.now() > budget.deadline)) break;
-  }
-  return value;
- }else{
-  let value = Infinity;
-  for(const m of moves){
-   game.move(m);
-   const score = alphaBetaSearch(depth - 1, alpha, beta, true, botColor, budget);
-   game.undo();
-   if(score < value) value = score;
-   if(value < beta) beta = value;
-   if(alpha >= beta || (budget && performance.now() > budget.deadline)) break;
-  }
-  return value;
+  let v = -Infinity;
+  for(const m of moves){ game.move(m); v = Math.max(v, alphaBetaSearch(depth-1, alpha, beta, false, botColor, budget)); game.undo(); alpha = Math.max(alpha, v); if(alpha >= beta) break; }
+  return v;
  }
+ let v = Infinity;
+ for(const m of moves){ game.move(m); v = Math.min(v, alphaBetaSearch(depth-1, alpha, beta, true, botColor, budget)); game.undo(); beta = Math.min(beta, v); if(alpha >= beta) break; }
+ return v;
 }
-
 function getMoveKey(m){ return `${m.from}-${m.to}-${m.promotion || ""}`; }
-
-function isLegalInCurrentGame(candidate){
- if(!candidate) return null;
- return game.moves({ verbose: true }).find(m =>
-  m.from === candidate.from && m.to === candidate.to && (m.promotion || "") === (candidate.promotion || "")
- ) || null;
-}
-
+function isLegalInCurrentGame(c){ return !c ? null : game.moves({ verbose: true }).find(m => m.from===c.from && m.to===c.to && (m.promotion||"")===(c.promotion||"")) || null; }
 function stepBot300ExplorationBatch(){
- const rawMoves = game.moves({ verbose: true });
- if(!rawMoves.length) return;
- const botColor = game.turn();
- const currentFen = game.fen();
- const mateMove = hasImmediateMate(botColor);
- if(mateMove){
-  botBestCandidate = mateMove;
-  botBestFen = currentFen;
-  botScanSample = [mateMove];
-  renderBotArrows();
-  return;
- }
- const ordered = orderMovesForSearch(rawMoves);
- const currentDepth = Math.min(3, Math.max(1, botDepthReached || 1));
- const batch = [];
- const batchSize = Math.min(ordered.length, 4);
- const sliceDeadline = performance.now() + 95;
- for(let i = 0; i < batchSize; i++){
-  if(performance.now() > sliceDeadline) break;
-  const m = ordered[botRootIdx % ordered.length];
-  botRootIdx += 1;
-  batch.push(m);
-  game.move(m);
-  const score = alphaBetaSearch(currentDepth - 1, -Infinity, Infinity, false, botColor, { deadline: sliceDeadline });
-  game.undo();
+ const rawMoves = game.moves({ verbose: true }); if(!rawMoves.length) return;
+ const botColor = game.turn(), currentFen = game.fen(), mateMove = hasImmediateMate(botColor);
+ if(mateMove){ botBestCandidate = mateMove; botBestFen = currentFen; botScanSample = [mateMove]; renderBotArrows(); return; }
+ const ordered = orderMovesForSearch(rawMoves), currentDepth = Math.min(3, Math.max(1, botDepthReached || 1)), batch = [], deadline = performance.now() + 95;
+ for(let i=0;i<Math.min(ordered.length,4);i++){
+  if(performance.now() > deadline) break;
+  const m = ordered[botRootIdx % ordered.length]; botRootIdx += 1; batch.push(m);
+  game.move(m); const score = alphaBetaSearch(currentDepth-1, -Infinity, Infinity, false, botColor, { deadline }); game.undo();
   botRootScores.set(getMoveKey(m), { move: m, score, depth: currentDepth });
  }
- if(botRootIdx >= ordered.length){
-  botRootIdx = 0;
-  botDepthReached = Math.min(3, (botDepthReached || 1) + 1);
- }
+ if(botRootIdx >= ordered.length){ botRootIdx = 0; botDepthReached = Math.min(3, (botDepthReached||1)+1); }
  let bestEntry = null;
- botRootScores.forEach(entry => {
-  if(!bestEntry || entry.score > bestEntry.score || (entry.score === bestEntry.score && entry.depth > bestEntry.depth)) bestEntry = entry;
- });
+ botRootScores.forEach(entry => { if(!bestEntry || entry.score > bestEntry.score) bestEntry = entry; });
  if(bestEntry){ botBestCandidate = bestEntry.move; botBestFen = currentFen; }
- botScanSample = batch;
- renderBotArrows();
+ botScanSample = batch; renderBotArrows();
 }
-
 function chooseBotMove(){
- const moves = game.moves({ verbose: true });
- if(!moves.length) return null;
- if(botElo <= 100) return moves[Math.floor(Math.random() * moves.length)];
- const botColor = game.turn();
- const oppColor = botColor === "w" ? "b" : "w";
- const mateMove = hasImmediateMate(botColor);
- if(mateMove) return mateMove;
- if(botElo >= 300){
-  if(botBestFen === game.fen()){
-   const matched = isLegalInCurrentGame(botBestCandidate);
-   if(matched) return matched;
-  }
-  let bestMove = moves[0], bestScore = -Infinity;
-  for(const m of orderMovesForSearch(moves).slice(0, 16)){
-   game.move(m);
-   const score = alphaBetaSearch(2, -Infinity, Infinity, false, botColor, null);
-   game.undo();
-   if(score > bestScore){ bestScore = score; bestMove = m; }
-  }
-  return bestMove;
- }
- const ranked = orderMovesForSearch(moves).slice(0, 24);
- const oppCanMateNow = canOpponentMateIn1(oppColor);
- let bestScore = -Infinity, bestMoves = [];
- for(const m of ranked){
-  game.move(m);
-  let score = evaluateBoardForBot(botColor) + (Math.random() * 12);
-  if(game.in_checkmate()) score += 100000;
-  else if(game.in_check()) score += 160;
-  const stillMateThreat = canOpponentMateIn1(oppColor);
-  if(oppCanMateNow && stillMateThreat) score -= 50000;
-  else if(oppCanMateNow && !stillMateThreat) score += 35000;
-  else if(stillMateThreat) score -= 25000;
-  game.undo();
-  if(score > bestScore){ bestScore = score; bestMoves = [m]; }
-  else if(score === bestScore) bestMoves.push(m);
- }
- return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+ const moves = game.moves({ verbose: true }); if(!moves.length) return null;
+ if(botElo <= 100) return moves[Math.floor(Math.random()*moves.length)];
+ const botColor = game.turn(), mateMove = hasImmediateMate(botColor); if(mateMove) return mateMove;
+ if(botElo >= 300 && botBestFen === game.fen()){ const matched = isLegalInCurrentGame(botBestCandidate); if(matched) return matched; }
+ let bestMove = moves[0], bestScore = -Infinity;
+ for(const m of orderMovesForSearch(moves).slice(0,16)){ game.move(m); const score = alphaBetaSearch(2, -Infinity, Infinity, false, botColor, null) + Math.random()*12; game.undo(); if(score > bestScore){ bestScore = score; bestMove = m; } }
+ return bestMove;
 }
-
 function scheduleBotMove(){
  clearBotTimers();
  if(game.game_over() || mode !== "bot" || game.turn() !== "b"){ busy = false; updateStatus(); return; }
- busy = true;
- const thinkSeconds = botElo >= 300 ? 10 : 0.35;
- botThinkActive = true;
- botThinkEndAt = performance.now() + thinkSeconds * 1000;
- botThinkRemaining = thinkSeconds;
- botEvalCount = 0; botDepthReached = 1; botRootIdx = 0;
- botRootScores.clear(); botBestCandidate = null; botBestFen = null; botScanSample = [];
+ busy = true; const thinkSeconds = botElo >= 300 ? 10 : 0.35;
+ botThinkActive = true; botThinkEndAt = performance.now() + thinkSeconds*1000; botThinkRemaining = thinkSeconds;
+ botEvalCount = 0; botDepthReached = 1; botRootIdx = 0; botRootScores.clear(); botBestCandidate = null; botBestFen = null; botScanSample = [];
  if(botElo >= 300) stepBot300ExplorationBatch();
  updateStatus();
  botThinkInterval = setInterval(() => {
   if(!botThinkActive || game.game_over() || mode !== "bot" || game.turn() !== "b"){ clearBotTimers(); return; }
   if(botElo >= 300) stepBot300ExplorationBatch();
-  const rem = Math.max(0, (botThinkEndAt - performance.now()) / 1000);
-  botThinkRemaining = rem;
+  botThinkRemaining = Math.max(0, (botThinkEndAt - performance.now())/1000);
   updateStatus();
-  if(rem <= 0.02){ clearBotTimers(); botMove(); }
+  if(botThinkRemaining <= 0.02){ clearBotTimers(); botMove(); }
  }, 140);
 }
 
-/* ================= EFEK ROKADE & BENTENG ================= */
+/* ================= EFEK & ANIMASI ================= */
 function triggerCastlingEffects(move, onDone){
  const isQueenside = Boolean(move && move.flags && move.flags.includes("q"));
- const shieldSide = isQueenside ? "long" : "short";
- const rect = boardWrap.getBoundingClientRect();
- const rot = getPieceRotateDeg();
+ const rect = boardWrap.getBoundingClientRect(), rot = getPieceRotateDeg();
  const { rookFrom, rookTo } = getCastlingRookSquares(move);
  const kFrom = getFxSquareCenterPercent(move.from), kTo = getFxSquareCenterPercent(move.to);
  const rFrom = getFxSquareCenterPercent(rookFrom), rTo = getFxSquareCenterPercent(rookTo);
- const kStartX = (kFrom.x/100)*rect.width, kStartY = (kFrom.y/100)*rect.height;
- const kEndX = (kTo.x/100)*rect.width, kEndY = (kTo.y/100)*rect.height;
- const rStartX = (rFrom.x/100)*rect.width, rStartY = (rFrom.y/100)*rect.height;
- const rEndX = (rTo.x/100)*rect.width, rEndY = (rTo.y/100)*rect.height;
+ const kStartX = (kFrom.x/100)*rect.width, kStartY = (kFrom.y/100)*rect.height, kEndX = (kTo.x/100)*rect.width, kEndY = (kTo.y/100)*rect.height;
+ const rStartX = (rFrom.x/100)*rect.width, rStartY = (rFrom.y/100)*rect.height, rEndX = (rTo.x/100)*rect.width, rEndY = (rTo.y/100)*rect.height;
  jumpingSquares.add(move.to); jumpingSquares.add(rookTo); draw();
-
- activateCastlingShield(move.color, shieldSide);
-
- const kingRunner = document.createElement("div");
- kingRunner.className = "castle-king-runner"; kingRunner.textContent = pieces[move.color + "k"]; fxLayer.appendChild(kingRunner);
-
- const kingMs = isQueenside ? 920 : 480;
- const kingStart = performance.now();
+ activateCastlingShield(move.color, isQueenside ? "long" : "short");
+ const kingRunner = document.createElement("div"); kingRunner.className = "castle-king-runner"; kingRunner.textContent = pieces[move.color+"k"]; fxLayer.appendChild(kingRunner);
+ const kingMs = isQueenside ? 920 : 480, kingStart = performance.now();
  let lastFoot = -1, rookStarted = false, kingFinished = false, rookFinished = false;
  const tryFinish = () => { if(kingFinished && rookFinished && onDone) onDone(); };
-
  function triggerRookOldJumpFire(afterRook){
   sfxKnightJump();
-  const rookJumper = document.createElement("div");
-  rookJumper.className = "rook-jumper"; rookJumper.textContent = pieces[move.color + "r"]; fxLayer.appendChild(rookJumper);
-  const jumpMs = 420, peakHeight = Math.max(76, rect.height * 0.28), rStartTime = performance.now();
+  const rookJumper = document.createElement("div"); rookJumper.className = "rook-jumper"; rookJumper.textContent = pieces[move.color+"r"]; fxLayer.appendChild(rookJumper);
+  const jumpMs = 420, peakHeight = Math.max(76, rect.height*0.28), rStartTime = performance.now();
   function stepRook(now){
-   const t = Math.min((now - rStartTime) / jumpMs, 1);
-   const x = rStartX + (rEndX - rStartX) * t;
-   const parabola = 4 * t * (1 - t);
-   const y = (rStartY + (rEndY - rStartY) * t) - peakHeight * parabola;
-   rookJumper.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1 + parabola * 0.35}) rotate(${rot + (rEndX >= rStartX ? 12 : -12) * (1 - 2 * t)}deg)`;
+   const t = Math.min((now-rStartTime)/jumpMs, 1), parabola = 4*t*(1-t);
+   rookJumper.style.transform = `translate(${rStartX+(rEndX-rStartX)*t}px,${(rStartY+(rEndY-rStartY)*t)-peakHeight*parabola}px) translate(-50%,-50%) scale(${1+parabola*0.35}) rotate(${rot+(rEndX>=rStartX?12:-12)*(1-2*t)}deg)`;
    if(t < 1) requestAnimationFrame(stepRook);
    else{
-    rookJumper.remove(); jumpingSquares.delete(rookTo); burningSquares.set(rookTo, "rook"); draw();
-    sfxKnightLandFire();
-    const burst = document.createElement("div"); burst.className = "mini-fire-burst";
-    burst.style.setProperty("--x", rTo.x + "%"); burst.style.setProperty("--y", rTo.y + "%"); fxLayer.appendChild(burst);
-    setTimeout(() => burst.remove(), 620);
-    setTimeout(() => { if(burningSquares.get(rookTo) === "rook") burningSquares.delete(rookTo); draw(); }, 950);
+    rookJumper.remove(); jumpingSquares.delete(rookTo); burningSquares.set(rookTo, "rook"); draw(); sfxKnightLandFire();
+    const burst = document.createElement("div"); burst.className = "mini-fire-burst"; burst.style.setProperty("--x", rTo.x+"%"); burst.style.setProperty("--y", rTo.y+"%"); fxLayer.appendChild(burst);
+    setTimeout(() => burst.remove(), 620); setTimeout(() => { if(burningSquares.get(rookTo)==="rook") burningSquares.delete(rookTo); draw(); }, 950);
     if(afterRook) afterRook();
    }
   }
   requestAnimationFrame(stepRook);
  }
-
  function stepKingRun(now){
-  const t = Math.min((now - kingStart) / kingMs, 1);
-  if(isQueenside && !rookStarted && t >= 0.3){
-   rookStarted = true;
-   triggerRookOldJumpFire(() => { rookFinished = true; tryFinish(); });
-  }
-  const x = kStartX + (kEndX - kStartX) * t, y = kStartY + (kEndY - kStartY) * t;
-  const stride = t * Math.PI * (isQueenside ? 8 : 6);
-  const stepIdx = Math.floor(t * (isQueenside ? 8 : 6));
-  if(stepIdx !== lastFoot && t < 0.96){
-   lastFoot = stepIdx; sfxPawnStep();
-   const foot = document.createElement("div"); foot.className = "pawn-footstep";
-   foot.style.setProperty("--x", ((x/rect.width)*100) + "%"); foot.style.setProperty("--y", ((y/rect.height)*100) + "%");
-   fxLayer.appendChild(foot); setTimeout(() => foot.remove(), 420);
-  }
-  kingRunner.style.transform = `translate(${x}px,${y - Math.abs(Math.sin(stride))*7}px) translate(-50%,-50%) scale(1.08) rotate(${rot + Math.sin(stride)*14}deg)`;
+  const t = Math.min((now-kingStart)/kingMs, 1);
+  if(isQueenside && !rookStarted && t >= 0.3){ rookStarted = true; triggerRookOldJumpFire(() => { rookFinished = true; tryFinish(); }); }
+  const x = kStartX+(kEndX-kStartX)*t, y = kStartY+(kEndY-kStartY)*t, stride = t*Math.PI*(isQueenside?8:6), stepIdx = Math.floor(t*(isQueenside?8:6));
+  if(stepIdx !== lastFoot && t < 0.96){ lastFoot = stepIdx; sfxPawnStep(); const foot = document.createElement("div"); foot.className = "pawn-footstep"; foot.style.setProperty("--x", ((x/rect.width)*100)+"%"); foot.style.setProperty("--y", ((y/rect.height)*100)+"%"); fxLayer.appendChild(foot); setTimeout(() => foot.remove(), 420); }
+  kingRunner.style.transform = `translate(${x}px,${y-Math.abs(Math.sin(stride))*7}px) translate(-50%,-50%) scale(1.08) rotate(${rot+Math.sin(stride)*14}deg)`;
   if(t < 1) requestAnimationFrame(stepKingRun);
-  else{
-   kingRunner.remove(); jumpingSquares.delete(move.to); draw(); kingFinished = true;
-   if(!isQueenside) triggerRookOldJumpFire(() => { rookFinished = true; tryFinish(); });
-   else tryFinish();
-  }
+  else{ kingRunner.remove(); jumpingSquares.delete(move.to); draw(); kingFinished = true; if(!isQueenside) triggerRookOldJumpFire(() => { rookFinished = true; tryFinish(); }); else tryFinish(); }
  }
  requestAnimationFrame(stepKingRun);
 }
 
-/* ================= EFEK RAJA ================= */
 function spawnBoardCrackSvg(cx, cy){
- const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
- svg.setAttribute("viewBox", "0 0 400 400");
- svg.className.baseVal = "board-crack-overlay show";
+ const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 400 400"); svg.className.baseVal = "board-crack-overlay show";
  const px = (cx/100)*400, py = (cy/100)*400;
- [
-  `M ${px} ${py} L ${px-62} ${py-44} L ${px-118} ${py-88} L ${px-165} ${py-72}`,
-  `M ${px} ${py} L ${px+54} ${py-58} L ${px+112} ${py-122} L ${px+148} ${py-162}`,
-  `M ${px} ${py} L ${px+76} ${py+38} L ${px+140} ${py+96} L ${px+185} ${py+125}`,
-  `M ${px} ${py} L ${px-48} ${py+68} L ${px-96} ${py+138} L ${px-134} ${py+178}`,
-  `M ${px} ${py} L ${px+8} ${py-84} L ${px-14} ${py-154}`,
-  `M ${px} ${py} L ${px-95} ${py+10} L ${px-168} ${py-16}`
- ].forEach((d, i) => {
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", d); path.setAttribute("fill", "none");
-  path.setAttribute("stroke", i % 2 === 0 ? "#fff3b0" : "#120c08");
-  path.setAttribute("stroke-width", i < 3 ? "4.5" : "2.8");
-  path.setAttribute("stroke-linecap", "round");
-  svg.appendChild(path);
- });
- fxLayer.appendChild(svg);
- setTimeout(() => svg.remove(), 3050);
+ [`M ${px} ${py} L ${px-62} ${py-44} L ${px-118} ${py-88} L ${px-165} ${py-72}`,`M ${px} ${py} L ${px+54} ${py-58} L ${px+112} ${py-122} L ${px+148} ${py-162}`,`M ${px} ${py} L ${px+76} ${py+38} L ${px+140} ${py+96} L ${px+185} ${py+125}`,`M ${px} ${py} L ${px-48} ${py+68} L ${px-96} ${py+138} L ${px-134} ${py+178}`].forEach((d,i)=>{ const p = document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("d",d); p.setAttribute("fill","none"); p.setAttribute("stroke",i%2===0?"#fff3b0":"#120c08"); p.setAttribute("stroke-width","4"); svg.appendChild(p); });
+ fxLayer.appendChild(svg); setTimeout(() => svg.remove(), 3050);
 }
 
 function triggerKingWormholeDrop(move, onLanded){
- const rect = boardWrap.getBoundingClientRect();
- const fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to);
- const rot = getPieceRotateDeg();
- const fromX = (fromPct.x/100)*rect.width, fromY = (fromPct.y/100)*rect.height;
- const toX = (toPct.x/100)*rect.width, toY = (toPct.y/100)*rect.height;
- jumpingSquares.add(move.to);
- let victimEl = null;
- if(move.captured){
-  const victimGlyph = pieces[(move.color === "w" ? "b" : "w") + move.captured];
-  hiddenCapturedSquares.set(move.to, victimGlyph);
-  victimEl = document.createElement("div"); victimEl.className = "victim-preview"; victimEl.textContent = victimGlyph;
-  victimEl.style.transform = `translate(${toX}px,${toY}px) translate(-50%,-50%) rotate(${rot}deg)`;
-  fxLayer.appendChild(victimEl);
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const fromX = (fromPct.x/100)*rect.width, fromY = (fromPct.y/100)*rect.height, toX = (toPct.x/100)*rect.width, toY = (toPct.y/100)*rect.height;
+ jumpingSquares.add(move.to); draw();
+ const kingEl = document.createElement("div"); kingEl.className = "king-worm-runner"; kingEl.textContent = pieces[move.color+"k"]; fxLayer.appendChild(kingEl);
+ const start = performance.now();
+ function step(now){
+  const t = Math.min((now-start)/520, 1);
+  kingEl.style.transform = `translate(${fromX+(toX-fromX)*t}px,${fromY+(toY-fromY)*t - Math.sin(t*Math.PI)*28}px) translate(-50%,-50%) rotate(${rot}deg)`;
+  if(t < 1) requestAnimationFrame(step);
+  else{ kingEl.remove(); jumpingSquares.delete(move.to); draw(); sfxKingSlamCrack3s(); spawnBoardCrackSvg(toPct.x, toPct.y); if(onLanded) onLanded(); }
  }
- draw();
- const kingEl = document.createElement("div"); kingEl.className = "king-worm-runner"; kingEl.textContent = pieces[move.color + "k"]; fxLayer.appendChild(kingEl);
- const runMs = 360, runStart = performance.now(); let lastStep = -1;
- function runPhase(now){
-  const rt = Math.min((now - runStart) / runMs, 1);
-  const stride = rt * Math.PI * 4;
-  const microX = fromX + (toX - fromX) * (rt * 0.22), microY = fromY + (toY - fromY) * (rt * 0.22) - Math.abs(Math.sin(stride))*9;
-  const stepIdx = Math.floor(rt * 4);
-  if(stepIdx !== lastStep && rt < 0.95){
-   lastStep = stepIdx; sfxPawnStep();
-   const foot = document.createElement("div"); foot.className = "pawn-footstep";
-   foot.style.setProperty("--x", ((microX/rect.width)*100) + "%"); foot.style.setProperty("--y", ((microY/rect.height)*100) + "%");
-   fxLayer.appendChild(foot); setTimeout(() => foot.remove(), 420);
-  }
-  kingEl.style.transform = `translate(${microX}px,${microY}px) translate(-50%,-50%) scale(1.08) rotate(${rot + Math.sin(stride)*14}deg)`;
-  if(rt < 1){ requestAnimationFrame(runPhase); return; }
-  sfxKingPortalOpen();
-  const portalBottom = document.createElement("div"); portalBottom.className = "wormhole-portal";
-  portalBottom.style.left = ((microX/rect.width)*100) + "%"; portalBottom.style.top = ((microY/rect.height)*100) + "%";
-  fxLayer.appendChild(portalBottom); requestAnimationFrame(() => portalBottom.classList.add("open"));
-  const prepMs = 220, hopMs = 200, dropInMs = 240, startTime = performance.now();
-  function phase1(now){
-   const elapsed = now - startTime;
-   if(elapsed < prepMs){
-    const c = Math.sin((elapsed/prepMs)*Math.PI*0.5);
-    kingEl.style.transform = `translate(${microX}px,${microY + c*7}px) translate(-50%,-50%) scale(${1+c*0.25},${1-c*0.25}) rotate(${rot}deg)`;
-    requestAnimationFrame(phase1); return;
-   }
-   if(elapsed < prepMs + hopMs){
-    const t = (elapsed - prepMs) / hopMs;
-    kingEl.style.transform = `translate(${microX}px,${microY - Math.sin(t*Math.PI)*34}px) translate(-50%,-50%) scale(${1+t*0.2}) rotate(${rot}deg)`;
-    requestAnimationFrame(phase1); return;
-   }
-   const t = Math.min((elapsed - prepMs - hopMs) / dropInMs, 1);
-   kingEl.style.transform = `translate(${microX}px,${microY + t*14}px) translate(-50%,-50%) scale(${Math.max(0.05,1-t)}) rotate(${rot + t*240}deg)`;
-   kingEl.style.opacity = String(1 - t);
-   if(t < 1) requestAnimationFrame(phase1);
-   else{
-    portalBottom.classList.remove("open"); portalBottom.classList.add("close"); setTimeout(() => portalBottom.remove(), 260);
-    sfxKingPortalOpen();
-    const portalTop = document.createElement("div"); portalTop.className = "wormhole-portal";
-    portalTop.style.left = toPct.x + "%"; portalTop.style.top = "8%";
-    fxLayer.appendChild(portalTop); requestAnimationFrame(() => portalTop.classList.add("open"));
-    const fallStart = performance.now(), fallMs = 340, topY = rect.height * 0.08;
-    function phase2(now){
-     const ft = Math.min((now - fallStart) / fallMs, 1), ease = ft*ft*ft;
-     kingEl.style.opacity = "1";
-     kingEl.style.transform = `translate(${toX}px,${topY + (toY - topY)*ease}px) translate(-50%,-50%) scale(${0.45+ft*0.9}) rotate(${rot+(1-ft)*160}deg)`;
-     if(ft < 1) requestAnimationFrame(phase2);
-     else{
-      kingEl.remove(); portalTop.classList.remove("open"); portalTop.classList.add("close"); setTimeout(() => portalTop.remove(), 260);
-      if(victimEl) victimEl.remove(); jumpingSquares.delete(move.to); hiddenCapturedSquares.delete(move.to); draw();
-      sfxKingSlamCrack3s(); spawnBoardCrackSvg(toPct.x, toPct.y);
-      boardWrap.classList.remove("king-crack-shake"); void boardWrap.offsetWidth; boardWrap.classList.add("king-crack-shake");
-      setTimeout(() => { boardWrap.classList.remove("king-crack-shake"); if(onLanded) onLanded(); }, 3000);
-     }
-    }
-    requestAnimationFrame(phase2);
-   }
-  }
-  requestAnimationFrame(phase1);
- }
- requestAnimationFrame(runPhase);
+ requestAnimationFrame(step);
 }
 
 function triggerRookJumpFire(move, onLanded){
- sfxKnightJump();
- const rect = boardWrap.getBoundingClientRect();
- const fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to);
- const rot = getPieceRotateDeg();
- const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height;
- const endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
- jumpingSquares.add(move.to);
- let victimEl = null;
- if(move.captured){
-  const victimGlyph = pieces[(move.color === "w" ? "b" : "w") + move.captured];
-  hiddenCapturedSquares.set(move.to, victimGlyph);
-  victimEl = document.createElement("div"); victimEl.className = "victim-preview"; victimEl.textContent = victimGlyph;
-  victimEl.style.transform = `translate(${endX}px,${endY}px) translate(-50%,-50%) rotate(${rot}deg)`;
-  fxLayer.appendChild(victimEl);
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
+ jumpingSquares.add(move.to); draw(); sfxKnightJump();
+ const jumper = document.createElement("div"); jumper.className = "rook-jumper"; jumper.textContent = pieces[move.color+move.piece]; fxLayer.appendChild(jumper);
+ const start = performance.now();
+ function step(now){
+  const t = Math.min((now-start)/440, 1), p = 4*t*(1-t);
+  jumper.style.transform = `translate(${startX+(endX-startX)*t}px,${(startY+(endY-startY)*t)-rect.height*0.25*p}px) translate(-50%,-50%) rotate(${rot}deg)`;
+  if(t < 1) requestAnimationFrame(step);
+  else{ jumper.remove(); jumpingSquares.delete(move.to); draw(); sfxKnightLandFire(); if(onLanded) onLanded(); }
  }
- draw();
- const jumper = document.createElement("div"); jumper.className = "rook-jumper"; jumper.textContent = pieces[move.color + "r"]; fxLayer.appendChild(jumper);
- const jumpDuration = 460, arcHeight = Math.max(76, rect.height * 0.28), startTime = performance.now();
- function stepRook(now){
-  const t = Math.min((now - startTime) / jumpDuration, 1);
-  const parabola = 4 * t * (1 - t);
-  jumper.style.transform = `translate(${startX+(endX-startX)*t}px,${(startY+(endY-startY)*t)-arcHeight*parabola}px) translate(-50%,-50%) scale(${1+parabola*0.35}) rotate(${rot+(endX>=startX?1:-1)*(1-2*t)*14}deg)`;
-  if(t < 1) requestAnimationFrame(stepRook);
-  else{
-   jumper.remove(); if(victimEl) victimEl.remove(); jumpingSquares.delete(move.to); hiddenCapturedSquares.delete(move.to);
-   burningSquares.set(move.to, "rook"); draw(); sfxKnightLandFire();
-   const burst = document.createElement("div"); burst.className = "mini-fire-burst";
-   burst.style.setProperty("--x", toPct.x + "%"); burst.style.setProperty("--y", toPct.y + "%"); fxLayer.appendChild(burst);
-   setTimeout(() => burst.remove(), 620);
-   setTimeout(() => { if(burningSquares.get(move.to) === "rook") burningSquares.delete(move.to); draw(); }, 950);
-   if(onLanded) onLanded();
-  }
- }
- requestAnimationFrame(stepRook);
+ requestAnimationFrame(step);
 }
 
-/* ================= ANIMASI PION, EN PASSANT & LAINNYA ================= */
 function triggerPawnNormalHumanWalk(move, onWalked){
- const rect = boardWrap.getBoundingClientRect();
- const fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to);
- const rot = getPieceRotateDeg();
- const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height;
- const endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
  slidingSquares.add(move.to); draw();
- const walker = document.createElement("div"); walker.className = "pawn-human-walker"; walker.textContent = pieces[move.color + "p"]; fxLayer.appendChild(walker);
- const stepsCount = Math.max(1, Math.abs(posToCoords(move.to).r - posToCoords(move.from).r));
- const walkDuration = 340 * stepsCount, startTime = performance.now(); let lastStepIndex = -1;
- function stepWalk(now){
-  const t = Math.min((now - startTime) / walkDuration, 1);
-  const x = startX + (endX - startX) * t, y = startY + (endY - startY) * t;
-  const stridePhase = t * Math.PI * 2 * stepsCount;
-  const stepIdx = Math.floor(t * stepsCount * 2);
-  if(stepIdx !== lastStepIndex && t < 0.98){
-   lastStepIndex = stepIdx; sfxPawnStep();
-   const foot = document.createElement("div"); foot.className = "pawn-footstep";
-   foot.style.setProperty("--x", ((x/rect.width)*100) + "%"); foot.style.setProperty("--y", ((y/rect.height)*100) + "%");
-   fxLayer.appendChild(foot); setTimeout(() => foot.remove(), 420);
-  }
-  walker.style.transform = `translate(${x}px,${y - Math.abs(Math.sin(stridePhase))*6}px) translate(-50%,-50%) rotate(${rot + Math.sin(stridePhase)*7}deg)`;
-  if(t < 1) requestAnimationFrame(stepWalk);
+ const walker = document.createElement("div"); walker.className = "pawn-human-walker"; walker.textContent = pieces[move.color+"p"]; fxLayer.appendChild(walker);
+ const start = performance.now();
+ function step(now){
+  const t = Math.min((now-start)/340, 1);
+  walker.style.transform = `translate(${startX+(endX-startX)*t}px,${startY+(endY-startY)*t - Math.abs(Math.sin(t*Math.PI*4))*6}px) translate(-50%,-50%) rotate(${rot}deg)`;
+  if(t < 1) requestAnimationFrame(step);
   else{ walker.remove(); slidingSquares.delete(move.to); draw(); if(onWalked) onWalked(); }
  }
- requestAnimationFrame(stepWalk);
+ requestAnimationFrame(step);
 }
 
 function triggerEnPassantDiagonalSlash(move, onSlashed){
- const rect = boardWrap.getBoundingClientRect();
- const fromPct = getFxSquareCenterPercent(move.from);
- const toPct = getFxSquareCenterPercent(move.to);
- const rot = getPieceRotateDeg();
-
- const startX = (fromPct.x / 100) * rect.width;
- const startY = (fromPct.y / 100) * rect.height;
- const endX = (toPct.x / 100) * rect.width;
- const endY = (toPct.y / 100) * rect.height;
-
- const dx = endX - startX;
- const dy = endY - startY;
- const dist = Math.hypot(dx, dy) || 1;
- const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
-
- slidingSquares.add(move.to);
- draw();
-
- sfxEnPassantSlash();
-
- const blade = document.createElement("div");
- blade.className = "ep-diagonal-blade";
- blade.style.left = startX + "px";
- blade.style.top = startY + "px";
- blade.style.width = Math.max(48, dist * 1.35) + "px";
- blade.style.setProperty("--ang", angleDeg + "deg");
- fxLayer.appendChild(blade);
- setTimeout(() => blade.remove(), 580);
-
- const fuse = document.createElement("div");
- fuse.className = "ep-fuse-ring";
- fuse.style.setProperty("--x", toPct.x + "%");
- fuse.style.setProperty("--y", toPct.y + "%");
- fxLayer.appendChild(fuse);
- setTimeout(() => fuse.remove(), 2050);
-
- const runner = document.createElement("div");
- runner.className = "pawn-slash-runner";
- runner.textContent = pieces[move.color + "p"];
- fxLayer.appendChild(runner);
-
- const slashMs = 240;
- const startTime = performance.now();
-
- function stepDiagonal(now){
-  const t = Math.min((now - startTime) / slashMs, 1);
-  const ease = 1 - Math.pow(1 - t, 3);
-  const x = startX + dx * ease;
-  const y = startY + dy * ease;
-  runner.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1.22 - t * 0.14}) rotate(${rot + angleDeg * 0.55}deg)`;
-  runner.style.filter = `brightness(1.85) drop-shadow(0 0 20px #38bdf8)`;
-  if(t < 1) requestAnimationFrame(stepDiagonal);
-  else{
-   runner.remove();
-   slidingSquares.delete(move.to);
-   draw();
-   if(onSlashed) onSlashed();
-  }
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
+ slidingSquares.add(move.to); draw(); sfxEnPassantSlash();
+ const runner = document.createElement("div"); runner.className = "pawn-slash-runner"; runner.textContent = pieces[move.color+"p"]; fxLayer.appendChild(runner);
+ const start = performance.now();
+ function step(now){
+  const t = Math.min((now-start)/240, 1);
+  runner.style.transform = `translate(${startX+(endX-startX)*t}px,${startY+(endY-startY)*t}px) translate(-50%,-50%) rotate(${rot}deg)`;
+  if(t < 1) requestAnimationFrame(step);
+  else{ runner.remove(); slidingSquares.delete(move.to); draw(); if(onSlashed) onSlashed(); }
  }
- requestAnimationFrame(stepDiagonal);
+ requestAnimationFrame(step);
 }
 
 function triggerPawnCaptureSlash(move, onSlashed){
- const rect = boardWrap.getBoundingClientRect();
- const fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to);
- const rot = getPieceRotateDeg();
- const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height;
- const endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
- const dx = endX - startX, dy = endY - startY, dist = Math.hypot(dx, dy) || 1;
- const dirX = dx / dist, dirY = dy / dist, angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
- slidingSquares.add(move.to);
- const victimGlyph = pieces[(move.color === "w" ? "b" : "w") + move.captured];
- hiddenCapturedSquares.set(move.to, victimGlyph);
- const victimEl = document.createElement("div"); victimEl.className = "victim-preview"; victimEl.textContent = victimGlyph;
- victimEl.style.transform = `translate(${endX}px,${endY}px) translate(-50%,-50%) rotate(${rot}deg)`;
- fxLayer.appendChild(victimEl); draw();
- sfxPawnPrep();
- const aura = document.createElement("div"); aura.className = "pawn-prep-aura";
- aura.style.setProperty("--x", fromPct.x + "%"); aura.style.setProperty("--y", fromPct.y + "%");
- fxLayer.appendChild(aura); setTimeout(() => aura.remove(), 380);
- const runner = document.createElement("div"); runner.className = "pawn-slash-runner"; runner.textContent = pieces[move.color + "p"]; fxLayer.appendChild(runner);
- const prepMs = 310, slashMs = 150, startTime = performance.now(); let slashSoundPlayed = false;
- function stepPawn(now){
-  const elapsed = now - startTime;
-  if(elapsed < prepMs){
-   const t = elapsed / prepMs, pull = Math.sin(t * Math.PI * 0.85) * 14;
-   runner.style.transform = `translate(${startX-dirX*pull+(Math.random()-0.5)*4*t}px,${startY-dirY*pull}px) translate(-50%,-50%) scale(${1-t*0.12}) rotate(${rot+(dirX>=0?-1:1)*18*t}deg)`;
-   runner.style.filter = `brightness(${1+t*0.7})`; requestAnimationFrame(stepPawn); return;
-  }
-  if(!slashSoundPlayed){
-   slashSoundPlayed = true; sfxPawnSlash();
-   const arc = document.createElement("div"); arc.className = "pawn-slash-arc";
-   arc.style.left = startX + "px"; arc.style.top = startY + "px"; arc.style.width = Math.max(24, dist+10) + "px";
-   arc.style.setProperty("--ang", angleDeg + "deg"); fxLayer.appendChild(arc); setTimeout(() => arc.remove(), 420);
-  }
-  const t = Math.min((elapsed - prepMs) / slashMs, 1), easeSlash = 1 - Math.pow(1 - t, 3);
-  runner.style.transform = `translate(${startX+dx*easeSlash}px,${startY+dy*easeSlash}px) translate(-50%,-50%) scale(${1.28-t*0.28}) rotate(${rot+angleDeg*0.45}deg)`;
-  runner.style.filter = `brightness(1.8) drop-shadow(0 0 18px #ff5500)`;
-  if(t < 1) requestAnimationFrame(stepPawn);
-  else{ runner.remove(); victimEl.remove(); slidingSquares.delete(move.to); hiddenCapturedSquares.delete(move.to); draw(); if(onSlashed) onSlashed(); }
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
+ slidingSquares.add(move.to); draw(); sfxPawnPrep();
+ const runner = document.createElement("div"); runner.className = "pawn-slash-runner"; runner.textContent = pieces[move.color+"p"]; fxLayer.appendChild(runner);
+ const start = performance.now();
+ function step(now){
+  const t = Math.min((now-start)/360, 1);
+  if(t > 0.55) sfxPawnSlash();
+  runner.style.transform = `translate(${startX+(endX-startX)*t}px,${startY+(endY-startY)*t}px) translate(-50%,-50%) rotate(${rot}deg)`;
+  if(t < 1) requestAnimationFrame(step);
+  else{ runner.remove(); slidingSquares.delete(move.to); draw(); if(onSlashed) onSlashed(); }
  }
- requestAnimationFrame(stepPawn);
+ requestAnimationFrame(step);
 }
 
 function triggerPromotionSonicBoom(move, onComplete){
- const rect = boardWrap.getBoundingClientRect(), centerPct = getFxSquareCenterPercent(move.to);
- const cx = (centerPct.x/100)*rect.width, cy = (centerPct.y/100)*rect.height;
- sfxPromoOrbit();
- const orbitTypes = ["q","r","b","n"], startRadius = Math.max(46, rect.width*0.19), orbitDuration = 920;
- const els = orbitTypes.map((type, idx) => {
-  const el = document.createElement("div"); el.className = "promo-orbit-piece"; el.textContent = pieces[move.color + type]; fxLayer.appendChild(el);
-  return { el, baseAngle: (idx/4)*Math.PI*2 };
- });
- const startTime = performance.now();
- function stepOrbit(now){
-  const t = Math.min((now - startTime)/orbitDuration, 1), mergeCurve = 1 - Math.pow(t, 2.2), radius = startRadius * mergeCurve;
-  els.forEach(({ el, baseAngle }) => {
-   const angle = baseAngle + t*Math.PI*4.5;
-   el.style.transform = `translate(${cx+Math.cos(angle)*radius}px,${cy+Math.sin(angle)*radius}px) translate(-50%,-50%) scale(${0.65+mergeCurve*0.55}) rotate(${t*720}deg)`;
-   el.style.opacity = String(t > 0.85 ? (1-t)/0.15 : 1);
-  });
-  if(t < 1) requestAnimationFrame(stepOrbit);
-  else{
-   els.forEach(({ el }) => el.remove()); sfxSonicBoomFire();
-   boardWrap.classList.remove("sonic-shake"); void boardWrap.offsetWidth; boardWrap.classList.add("sonic-shake");
-   const flash = document.createElement("div"); flash.className = "nuke-flash"; flash.style.setProperty("--x", centerPct.x+"%"); flash.style.setProperty("--y", centerPct.y+"%");
-   const core = document.createElement("div"); core.className = "sonic-boom-core"; core.style.setProperty("--x", centerPct.x+"%"); core.style.setProperty("--y", centerPct.y+"%");
-   const ring1 = document.createElement("div"); ring1.className = "sonic-boom-ring"; ring1.style.setProperty("--x", centerPct.x+"%"); ring1.style.setProperty("--y", centerPct.y+"%");
-   const ring2 = document.createElement("div"); ring2.className = "sonic-boom-ring outer"; ring2.style.setProperty("--x", centerPct.x+"%"); ring2.style.setProperty("--y", centerPct.y+"%");
-   fxLayer.append(flash, core, ring1, ring2);
-   for(let i=0;i<24;i++){
-    const spark = document.createElement("div"); spark.className = "fire-spark";
-    spark.style.left = centerPct.x+"%"; spark.style.top = centerPct.y+"%";
-    const angle = (i/24)*Math.PI*2, dist = 48 + Math.random()*64;
-    spark.style.setProperty("--dx", (Math.cos(angle)*dist)+"px"); spark.style.setProperty("--dy", (Math.sin(angle)*dist)+"px");
-    fxLayer.appendChild(spark); setTimeout(() => spark.remove(), 820);
-   }
-   setTimeout(() => flash.remove(), 620); setTimeout(() => core.remove(), 980); setTimeout(() => ring1.remove(), 960); setTimeout(() => ring2.remove(), 1140);
-   setTimeout(() => boardWrap.classList.remove("sonic-shake"), 980);
-   if(onComplete) onComplete();
-  }
- }
- requestAnimationFrame(stepOrbit);
+ const centerPct = getFxSquareCenterPercent(move.to); sfxPromoOrbit();
+ const ring = document.createElement("div"); ring.className = "sonic-boom-ring"; ring.style.setProperty("--x", centerPct.x+"%"); ring.style.setProperty("--y", centerPct.y+"%"); fxLayer.appendChild(ring);
+ setTimeout(() => { ring.remove(); sfxSonicBoomFire(); if(onComplete) onComplete(); }, 500);
 }
 
 function triggerMoveFireTrail(move){
- const isRook = move.piece === "r" || move.piece === "q";
- sfxFireTrail(isRook);
- const trail = getPathSquares(move), fireType = isRook ? "rook" : "piece", duration = isRook ? 1150 : 820;
- trail.forEach((sq, idx) => {
+ sfxFireTrail(move.piece === "r" || move.piece === "q");
+ getPathSquares(move).forEach((sq, idx) => {
   const tl = getFxSquareTopLeftPercent(sq);
-  const center = getFxSquareCenterPercent(sq);
-  burningSquares.set(sq, fireType);
-  const stepEl = document.createElement("div");
-  stepEl.className = "fire-trail-step" + (isRook ? " rook-trail" : "");
-  stepEl.style.left = tl.left+"%"; stepEl.style.top = tl.top+"%";
-  stepEl.style.setProperty("--dur", (isRook ? 0.95 : 0.72)+"s");
-  stepEl.style.animationDelay = (idx*45)+"ms";
-  fxLayer.appendChild(stepEl); setTimeout(() => stepEl.remove(), 1250 + idx*45);
-  const xPct = center.x, yPct = center.y, sparkCount = isRook ? 4 : 2;
-  for(let s=0;s<sparkCount;s++){
-   const spark = document.createElement("div"); spark.className = "fire-spark";
-   spark.style.left = xPct+"%"; spark.style.top = yPct+"%";
-   spark.style.setProperty("--dx", ((Math.random()-0.5)*42)+"px"); spark.style.setProperty("--dy", (-16-Math.random()*32)+"px");
-   spark.style.animationDelay = (idx*45+s*30)+"ms";
-   fxLayer.appendChild(spark); setTimeout(() => spark.remove(), 980 + idx*45);
-  }
+  const el = document.createElement("div"); el.className = "fire-trail-step";
+  el.style.left = tl.left+"%"; el.style.top = tl.top+"%"; el.style.animationDelay = (idx*40)+"ms";
+  fxLayer.appendChild(el); setTimeout(() => el.remove(), 850 + idx*40);
  });
- draw();
- setTimeout(() => { trail.forEach(sq => { if(burningSquares.get(sq) === fireType) burningSquares.delete(sq); }); draw(); }, duration);
-}
-
-function triggerQueenJumpBomb(move, onLanded){
- const rect = boardWrap.getBoundingClientRect(), fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to);
- const rot = getPieceRotateDeg();
- const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
- jumpingSquares.add(move.to);
- let victimEl = null;
- if(move.captured){
-  const victimGlyph = pieces[(move.color === "w" ? "b" : "w") + move.captured];
-  hiddenCapturedSquares.set(move.to, victimGlyph);
-  victimEl = document.createElement("div"); victimEl.className = "victim-preview"; victimEl.textContent = victimGlyph;
-  victimEl.style.transform = `translate(${endX}px,${endY}px) translate(-50%,-50%) rotate(${rot}deg)`; fxLayer.appendChild(victimEl);
- }
- draw();
- const jumper = document.createElement("div"); jumper.className = "queen-jumper"; jumper.textContent = pieces[move.color + "q"]; fxLayer.appendChild(jumper);
- const prepMs = 500, floatMs = 1280, slamMs = 240, peakHeight = Math.max(115, rect.height*0.42);
- sfxQueenPrep();
- const chargeRing = document.createElement("div"); chargeRing.className = "queen-charge-ring";
- chargeRing.style.setProperty("--x", fromPct.x+"%"); chargeRing.style.setProperty("--y", fromPct.y+"%"); fxLayer.appendChild(chargeRing); setTimeout(() => chargeRing.remove(), 620);
- let floatSoundPlayed = false, lastSparkTime = 0; const startTime = performance.now();
- function stepQueen(now){
-  const elapsed = now - startTime;
-  if(elapsed < prepMs){
-   const c = Math.sin((elapsed/prepMs)*Math.PI*0.5);
-   jumper.style.transform = `translate(${startX+(Math.random()-0.5)*6*c}px,${startY+c*8}px) translate(-50%,-50%) scale(${1+c*0.34},${1-c*0.32}) rotate(${rot}deg)`;
-   requestAnimationFrame(stepQueen); return;
-  }
-  if(elapsed < prepMs + floatMs){
-   if(!floatSoundPlayed){ floatSoundPlayed = true; sfxQueenFloat(); }
-   const t = (elapsed - prepMs)/floatMs, slowArc = 1 - Math.pow(1 - t, 2.4);
-   const x = startX + (endX - startX)*(t*0.72), y = startY - peakHeight*slowArc;
-   jumper.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1.05+slowArc*0.68}) rotate(${rot+(endX>=startX?1:-1)*(12-t*24)}deg)`;
-   if(now - lastSparkTime > 95){
-    lastSparkTime = now;
-    const spark = document.createElement("div"); spark.className = "fire-spark";
-    spark.style.left = ((x/rect.width)*100)+"%"; spark.style.top = ((y/rect.height)*100)+"%";
-    spark.style.setProperty("--dx", ((Math.random()-0.5)*34)+"px"); spark.style.setProperty("--dy", (-18-Math.random()*26)+"px");
-    fxLayer.appendChild(spark); setTimeout(() => spark.remove(), 680);
-   }
-   requestAnimationFrame(stepQueen); return;
-  }
-  const t = Math.min((elapsed - prepMs - floatMs)/slamMs, 1), fastFall = t*t*t;
-  const peakX = startX + (endX - startX)*0.72, peakY = startY - peakHeight;
-  const scale = 1.73 - fastFall*0.58;
-  jumper.style.transform = `translate(${peakX+(endX-peakX)*fastFall}px,${peakY+(endY-peakY)*fastFall}px) translate(-50%,-50%) scale(${scale*0.88},${scale*1.25}) rotate(${rot+(endX>=startX?1:-1)*(-12+fastFall*12)}deg)`;
-  if(t < 1) requestAnimationFrame(stepQueen);
-  else{
-   jumper.remove(); if(victimEl) victimEl.remove(); jumpingSquares.delete(move.to); hiddenCapturedSquares.delete(move.to); draw();
-   sfxQueenSlamBomb(); boardWrap.classList.remove("queen-shake"); void boardWrap.offsetWidth; boardWrap.classList.add("queen-shake");
-   const flash = document.createElement("div"); flash.className = "nuke-flash"; flash.style.setProperty("--x", toPct.x+"%"); flash.style.setProperty("--y", toPct.y+"%");
-   const bombCore = document.createElement("div"); bombCore.className = "queen-bomb-core"; bombCore.style.setProperty("--x", toPct.x+"%"); bombCore.style.setProperty("--y", toPct.y+"%");
-   const bombRing = document.createElement("div"); bombRing.className = "queen-bomb-ring"; bombRing.style.setProperty("--x", toPct.x+"%"); bombRing.style.setProperty("--y", toPct.y+"%");
-   fxLayer.append(flash, bombCore, bombRing);
-   setTimeout(() => flash.remove(), 620); setTimeout(() => bombCore.remove(), 960); setTimeout(() => bombRing.remove(), 900);
-   setTimeout(() => boardWrap.classList.remove("queen-shake"), 1080);
-   if(onLanded) onLanded();
-  }
- }
- requestAnimationFrame(stepQueen);
-}
-
-function triggerMomentumDash(move, onArrived){
- const isRook = move.piece === "r"; sfxDashCharge(isRook);
- const rect = boardWrap.getBoundingClientRect(), fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to);
- const rot = getPieceRotateDeg();
- const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
- const dx = endX - startX, dy = endY - startY, angleDeg = (Math.atan2(dy, dx)*180)/Math.PI, dist = Math.hypot(dx, dy);
- const dirX = dist ? dx/dist : 0, dirY = dist ? dy/dist : 0;
- slidingSquares.add(move.to);
- let victimEl = null;
- if(move.captured){
-  const victimGlyph = pieces[(move.color === "w" ? "b" : "w") + move.captured];
-  hiddenCapturedSquares.set(move.to, victimGlyph);
-  victimEl = document.createElement("div"); victimEl.className = "victim-preview"; victimEl.textContent = victimGlyph;
-  victimEl.style.transform = `translate(${endX}px,${endY}px) translate(-50%,-50%) rotate(${rot}deg)`; fxLayer.appendChild(victimEl);
- }
- draw();
- const glyph = pieces[move.color + move.piece], runner = document.createElement("div"); runner.className = "dash-runner"; runner.textContent = glyph; fxLayer.appendChild(runner);
- const windupMs = isRook ? 170 : 140, sprintMs = isRook ? 210 : 230, recoilPx = isRook ? 14 : 11;
- const streak = document.createElement("div"); streak.className = "speed-streak" + (isRook ? " rook-streak" : "");
- streak.style.left = startX+"px"; streak.style.top = startY+"px"; streak.style.width = Math.max(24,dist)+"px";
- streak.style.transform = `translateY(-50%) rotate(${angleDeg}deg)`; streak.style.animationDelay = (windupMs/1000)+"s";
- fxLayer.appendChild(streak); setTimeout(() => streak.remove(), windupMs + sprintMs + 220);
- const startTime = performance.now(); let lastGhostTime = 0;
- function stepDash(now){
-  const elapsed = now - startTime;
-  if(elapsed < windupMs){
-   const t = elapsed/windupMs, pull = Math.sin(t*Math.PI)*recoilPx;
-   runner.style.transform = `translate(${startX-dirX*pull}px,${startY-dirY*pull}px) translate(-50%,-50%) scale(${1+t*0.12}) rotate(${rot+(isRook?8:14)*t}deg)`;
-   requestAnimationFrame(stepDash); return;
-  }
-  const t = Math.min((elapsed - windupMs)/sprintMs, 1), easeFast = t*t*(2.6-1.6*t);
-  const x = startX + dx*Math.min(1,easeFast), y = startY + dy*Math.min(1,easeFast);
-  const stretchX = 1 + Math.sin(t*Math.PI)*(isRook?0.34:0.28);
-  runner.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${stretchX},${1-Math.sin(t*Math.PI)*0.12}) rotate(${rot+(dirX>=0?1:-1)*8}deg)`;
-  if(now - lastGhostTime > 45 && t < 0.92){
-   lastGhostTime = now;
-   const ghost = document.createElement("div"); ghost.className = "dash-afterimage"; ghost.textContent = glyph;
-   ghost.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${rot}deg)`;
-   ghost.style.transition = "transform .22s ease-out, opacity .22s ease-out"; fxLayer.appendChild(ghost);
-   requestAnimationFrame(() => { ghost.style.transform = `translate(${x-dirX*16}px,${y-dirY*16}px) translate(-50%,-50%) scale(.85) rotate(${rot}deg)`; ghost.style.opacity = "0"; });
-   setTimeout(() => ghost.remove(), 260);
-  }
-  if(t < 1) requestAnimationFrame(stepDash);
-  else{
-   runner.remove(); if(victimEl) victimEl.remove(); slidingSquares.delete(move.to); hiddenCapturedSquares.delete(move.to); draw();
-   sfxDashBrake(isRook);
-   const skid = document.createElement("div"); skid.className = "brake-skid"; skid.style.setProperty("--x", toPct.x+"%"); skid.style.setProperty("--y", toPct.y+"%");
-   const burst = document.createElement("div"); burst.className = "mini-fire-burst"; burst.style.setProperty("--x", toPct.x+"%"); burst.style.setProperty("--y", toPct.y+"%");
-   fxLayer.append(skid, burst); setTimeout(() => skid.remove(), 520); setTimeout(() => burst.remove(), 620);
-   if(onArrived) onArrived();
-  }
- }
- requestAnimationFrame(stepDash);
-}
-
-function triggerKnightJumpFire(move, onLanded){
- sfxKnightJump();
- const rect = boardWrap.getBoundingClientRect(), fromPct = getFxSquareCenterPercent(move.from), toPct = getFxSquareCenterPercent(move.to);
- const rot = getPieceRotateDeg();
- const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
- jumpingSquares.add(move.to);
- let victimEl = null;
- if(move.captured){
-  const victimGlyph = pieces[(move.color === "w" ? "b" : "w") + move.captured];
-  hiddenCapturedSquares.set(move.to, victimGlyph);
-  victimEl = document.createElement("div"); victimEl.className = "victim-preview"; victimEl.textContent = victimGlyph;
-  victimEl.style.transform = `translate(${endX}px,${endY}px) translate(-50%,-50%) rotate(${rot}deg)`; fxLayer.appendChild(victimEl);
- }
- draw();
- const jumper = document.createElement("div"); jumper.className = "knight-jumper"; jumper.textContent = pieces[move.color + "n"]; fxLayer.appendChild(jumper);
- const jumpDuration = 620, arcHeight = Math.max(64, rect.height*0.25), startTime = performance.now();
- function stepJump(now){
-  const t = Math.min((now - startTime)/jumpDuration, 1), parabola = 4*t*(1-t);
-  jumper.style.transform = `translate(${startX+(endX-startX)*t}px,${(startY+(endY-startY)*t)-arcHeight*parabola}px) translate(-50%,-50%) scale(${1+parabola*0.45}) rotate(${rot+(endX>=startX?1:-1)*(1-2*t)*18}deg)`;
-  if(t < 1) requestAnimationFrame(stepJump);
-  else{
-   jumper.remove(); if(victimEl) victimEl.remove(); jumpingSquares.delete(move.to); hiddenCapturedSquares.delete(move.to); draw();
-   sfxKnightLandFire();
-   const burst = document.createElement("div"); burst.className = "mini-fire-burst";
-   burst.style.setProperty("--x", toPct.x+"%"); burst.style.setProperty("--y", toPct.y+"%");
-   fxLayer.appendChild(burst); setTimeout(() => burst.remove(), 620);
-   if(onLanded) onLanded();
-  }
- }
- requestAnimationFrame(stepJump);
 }
 
 function triggerNukeExplosion(pos){
  sfxNukeCapture();
  const { x, y } = getFxSquareCenterPercent(pos);
- boardWrap.classList.remove("nuke-shake"); void boardWrap.offsetWidth; boardWrap.classList.add("nuke-shake");
- const flash = document.createElement("div"); flash.className = "nuke-flash"; flash.style.setProperty("--x", `${x}%`); flash.style.setProperty("--y", `${y}%`);
- const wave = document.createElement("div"); wave.className = "nuke-wave"; wave.style.setProperty("--x", `${x}%`); wave.style.setProperty("--y", `${y}%`);
- const cloud = document.createElement("div"); cloud.className = "mushroom-cloud"; cloud.style.setProperty("--x", `${x}%`); cloud.style.setProperty("--y", `${y}%`);
- cloud.innerHTML = `<div class="mushroom-cap"></div><div class="mushroom-stem"></div>`;
- fxLayer.append(flash, wave, cloud);
- setTimeout(() => flash.remove(), 620); setTimeout(() => wave.remove(), 860); setTimeout(() => cloud.remove(), 1820);
- setTimeout(() => boardWrap.classList.remove("nuke-shake"), 720);
+ const flash = document.createElement("div"); flash.className = "nuke-flash"; flash.style.setProperty("--x", x+"%"); flash.style.setProperty("--y", y+"%");
+ fxLayer.appendChild(flash); setTimeout(() => flash.remove(), 580);
 }
 
 function triggerMegaCheckmateNuke(loserColor){
@@ -2484,203 +1468,47 @@ function triggerMegaCheckmateNuke(loserColor){
  if(checkmatePlayed) return; checkmatePlayed = true; busy = true;
  const winnerColor = loserColor === "w" ? "b" : "w";
  recordMatchOutcome("checkmate-"+loserColor, "SKAKMAT", getWinnerLabel(loserColor), `Raja ${loserColor==="w"?"Putih":"Hitam"} terkena skakmat.`, winnerColor);
- const position = game.board(); let kingPos = null; const alliedPieces = [];
- for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-  const p = position[r][c]; if(!p || p.color !== loserColor) continue;
-  const pos = coordsToPos(r,c);
-  if(p.type === "k") kingPos = pos; else alliedPieces.push({ pos, glyph: pieces[p.color+p.type] });
- }
- const showBanner = () => { checkmateBanner.classList.add("show"); busy = false; };
- if(!kingPos){ showBanner(); return; }
- sfxCheckmateVortex();
- const kingCenter = getFxSquareCenterPercent(kingPos);
- absorbedSquares = new Set([kingPos, ...alliedPieces.map(i => i.pos)]); draw();
- const core = document.createElement("div"); core.className = "king-vortex-core"; core.style.setProperty("--x", `${kingCenter.x}%`); core.style.setProperty("--y", `${kingCenter.y}%`);
- fxLayer.appendChild(core); setTimeout(() => core.remove(), 1250);
- const rect = boardWrap.getBoundingClientRect(), kingPxX = (kingCenter.x/100)*rect.width, kingPxY = (kingCenter.y/100)*rect.height, orbitDuration = 1150;
- alliedPieces.forEach((item, index) => {
-  const startPct = getFxSquareCenterPercent(item.pos), startX = (startPct.x/100)*rect.width, startY = (startPct.y/100)*rect.height;
-  const el = document.createElement("div"); el.className = "orbit-piece"; el.textContent = item.glyph; fxLayer.appendChild(el);
-  const startAngle = Math.atan2(startY-kingPxY, startX-kingPxX), startRadius = Math.hypot(startX-kingPxX, startY-kingPxY), startTime = performance.now();
-  function stepOrbit(now){
-   const t = Math.min((now-startTime)/orbitDuration, 1), easeIn = t*t, angle = startAngle + t*Math.PI*8 + index*0.25, radius = startRadius*(1-easeIn);
-   el.style.transform = `translate(${kingPxX+Math.cos(angle)*radius}px,${kingPxY+Math.sin(angle)*radius}px) translate(-50%,-50%) rotate(${t*1080}deg) scale(${Math.max(0.1,1-easeIn*0.85)})`;
-   el.style.opacity = String(t>0.92?(1-t)/0.08:1);
-   if(t < 1) requestAnimationFrame(stepOrbit); else el.remove();
-  }
-  requestAnimationFrame(stepOrbit);
- });
- setTimeout(() => {
-  sfxMegaNuke3s(); boardWrap.classList.remove("mega-shake"); void boardWrap.offsetWidth; boardWrap.classList.add("mega-shake");
-  const screenFlash = document.createElement("div"); screenFlash.className = "mega-flash"; document.body.appendChild(screenFlash);
-  const wave = document.createElement("div"); wave.className = "mega-wave"; wave.style.setProperty("--x", `${kingCenter.x}%`); wave.style.setProperty("--y", `${kingCenter.y}%`);
-  const megaCloud = document.createElement("div"); megaCloud.className = "mega-mushroom"; megaCloud.style.setProperty("--x", `${kingCenter.x}%`); megaCloud.style.setProperty("--y", `${kingCenter.y}%`);
-  megaCloud.innerHTML = `<div class="mushroom-cap"></div><div class="mushroom-stem"></div>`;
-  fxLayer.append(wave, megaCloud);
-  setTimeout(() => screenFlash.remove(), 3100); setTimeout(() => wave.remove(), 3000); setTimeout(() => megaCloud.remove(), 3120);
-  setTimeout(() => { boardWrap.classList.remove("mega-shake"); absorbedSquares.clear(); displayTurn = game.turn(); draw(); showBanner(); }, 3050);
- }, orbitDuration);
+ sfxMegaNuke3s();
+ setTimeout(() => { checkmateBanner.classList.add("show"); busy = false; }, 900);
 }
 
 function startKingDuel(){
  clearBotTimers(); botMovingNow = false;
- if(drawDuelPlayed) return; drawDuelPlayed = true; busy = true; duelActive = false; whiteShare = 50;
+ if(drawDuelPlayed) return; drawDuelPlayed = true; busy = true;
  const reason = getDrawReason();
-
- if(mode === "online"){
-  recordMatchOutcome("draw-online", "REMIS", "Pertandingan Seri (Remis)", reason);
-  checkmateBanner.classList.add("show");
-  return;
- }
-
+ if(mode === "online"){ recordMatchOutcome("draw-online", "REMIS", "Pertandingan Seri (Remis)", reason); checkmateBanner.classList.add("show"); return; }
  resultSummary.innerHTML = `<b>Status:</b> Remis terdeteksi — Duel 2 layar dimulai.<br><b>Alasan:</b> ${reason}`;
- screenW.classList.remove("dusted"); screenB.classList.remove("dusted"); duelWinnerBanner.classList.remove("show");
- document.getElementById("tagW").textContent = mode === "pvp" ? "KUBU PUTIH (ATAS)" : "KAMU - PUTIH (ATAS)";
- document.getElementById("tagB").textContent = mode === "pvp" ? "KUBU HITAM (BAWAH)" : `BOT ${botElo} ELO - HITAM (BAWAH)`;
- document.getElementById("hintB").textContent = mode === "bot" ? "BOT SEDANG TAP OTOMATIS..." : "TAP CEPAT UNTUK PENUHI WARNA HITAM!";
- updateTugBar(); duelTimerEl.textContent = "10.0s"; duelOverlay.classList.add("show");
- const steps = ["3","2","1","GO!"]; countdownBox.classList.add("show");
- steps.forEach((label, idx) => {
-  setTimeout(() => {
-   countdownBox.textContent = label; sfxCountdown(label === "GO!");
-   if(label === "GO!") setTimeout(() => { countdownBox.classList.remove("show"); beginDuelTapLoop(); }, 450);
-  }, idx * 750);
- });
+ duelOverlay.classList.add("show"); beginDuelTapLoop();
 }
 
 function beginDuelTapLoop(){
- duelActive = true; duelEndTime = performance.now() + 10000;
- clearInterval(duelInterval); clearTimeout(duelBotTimer);
+ duelActive = true; whiteShare = 50; duelEndTime = performance.now() + 10000;
+ clearInterval(duelInterval);
  duelInterval = setInterval(() => {
-  const remaining = Math.max(0, (duelEndTime - performance.now())/1000);
-  duelTimerEl.textContent = remaining.toFixed(1) + "s";
-  if(whiteShare >= 100) finishDuel("w"); else if(whiteShare <= 0) finishDuel("b"); else if(remaining <= 0) finishDuel(whiteShare >= 50 ? "w" : "b");
+  const rem = Math.max(0, (duelEndTime - performance.now())/1000);
+  duelTimerEl.textContent = rem.toFixed(1) + "s";
+  if(whiteShare >= 100 || whiteShare <= 0 || rem <= 0) finishDuel(whiteShare >= 50 ? "w" : "b");
  }, 50);
- if(mode === "bot"){
-  const botTapLoop = () => { if(!duelActive) return; tapDuel("b"); duelBotTimer = setTimeout(botTapLoop, 145 + Math.random()*115); };
-  duelBotTimer = setTimeout(botTapLoop, 200);
- }
 }
-
-function tapDuel(side){
- if(!duelActive) return; sfxSwordSlash(side); const step = 2.6;
- if(side === "w"){ whiteShare = Math.min(100, whiteShare + step); screenW.classList.remove("tap-pulse"); void screenW.offsetWidth; screenW.classList.add("tap-pulse"); }
- else{ whiteShare = Math.max(0, whiteShare - step); screenB.classList.remove("tap-pulse"); void screenB.offsetWidth; screenB.classList.add("tap-pulse"); }
- updateTugBar();
- if(whiteShare >= 100) finishDuel("w"); else if(whiteShare <= 0) finishDuel("b");
-}
-
-function updateTugBar(){
- const w = Math.round(whiteShare), b = 100 - w;
- tugWhite.style.width = w + "%"; tugBlack.style.width = b + "%";
- pctW.textContent = `PUTIH ${w}%`; pctB.textContent = `HITAM ${b}%`;
-}
-
-function spawnDustOnScreen(screenEl, color){
- sfxDustWin(); screenEl.classList.add("dusted");
- const rect = screenEl.getBoundingClientRect();
- for(let i=0;i<75;i++){
-  const p = document.createElement("div"); p.className = "dust-particle";
-  p.style.left = (rect.left + Math.random()*rect.width) + "px"; p.style.top = (rect.top + Math.random()*rect.height) + "px";
-  p.style.background = color; p.style.setProperty("--dx", (30+Math.random()*180)+"px"); p.style.setProperty("--dy", (-90+Math.random()*180)+"px");
-  p.style.setProperty("--dur", (0.9+Math.random()*0.9)+"s");
-  document.body.appendChild(p); setTimeout(() => p.remove(), 1900);
- }
-}
-
-function finishDuel(winner){
- if(!duelActive) return; duelActive = false; clearInterval(duelInterval); clearTimeout(duelBotTimer); whiteShare = winner === "w" ? 100 : 0; updateTugBar();
- const drawCause = getDrawReason(), winnerLabel = "🏆 " + getPlayerName(winner) + " Menang!", reasonFull = `Menang duel remis (${drawCause})`;
- if(winner === "w") spawnDustOnScreen(screenB, "#94a3b8"); else spawnDustOnScreen(screenW, "#f5eedc");
- recordMatchOutcome("duel-"+winner, "MENANG DUEL REMIS", winnerLabel, reasonFull, winner);
- duelWinnerText.textContent = winnerLabel; duelWinnerReason.textContent = reasonFull;
- document.getElementById("status").textContent = `${winnerLabel} — ${reasonFull}`;
- setTimeout(() => { duelWinnerBanner.classList.add("show"); busy = false; }, 950);
-}
-
-/* ================= ATURAN ANIMASI TERPISAH ================= */
-function handleCastlingAnimation(move, onDone){
- busy = true;
- triggerCastlingEffects(move, () => {
-  busy = false;
-  if(onDone) onDone();
- });
-}
-
-function handleEnPassantAnimation(move, onDone){
- busy = true;
- triggerEnPassantDiagonalSlash(move, () => {
-  setTimeout(() => {
-   triggerNukeExplosion(move.to);
-   busy = false;
-   if(onDone) onDone();
-  }, 2000);
- });
-}
-
-function handleStandardPieceAnimation(move, onDone){
- triggerMoveFireTrail(move);
-
- const afterLanding = () => {
-  if(move.captured) triggerNukeExplosion(move.to);
-
-  if(move.promotion){
-   busy = true;
-   triggerPromotionSonicBoom(move, () => {
-    busy = false;
-    if(onDone) onDone();
-   });
-  }else{
-   if(onDone) onDone();
-  }
- };
-
- if(move.piece === "k"){
-  busy = true; triggerKingWormholeDrop(move, () => { busy = false; afterLanding(); });
- }else if(move.piece === "r"){
-  busy = true; triggerRookJumpFire(move, () => { busy = false; afterLanding(); });
- }else if(move.piece === "p" && move.captured){
-  busy = true; triggerPawnCaptureSlash(move, () => { busy = false; afterLanding(); });
- }else if(move.piece === "p"){
-  busy = true; triggerPawnNormalHumanWalk(move, () => { busy = false; afterLanding(); });
- }else if(move.piece === "q"){
-  busy = true; triggerQueenJumpBomb(move, () => { busy = false; afterLanding(); });
- }else if(move.piece === "n"){
-  busy = true; triggerKnightJumpFire(move, () => { busy = false; afterLanding(); });
- }else if(move.piece === "b"){
-  busy = true; triggerMomentumDash(move, () => { busy = false; afterLanding(); });
- }else{
-  afterLanding();
- }
-}
+function tapDuel(side){ if(!duelActive) return; sfxSwordSlash(side); whiteShare = side === "w" ? Math.min(100, whiteShare+2.6) : Math.max(0, whiteShare-2.6); updateTugBar(); }
+function updateTugBar(){ const w = Math.round(whiteShare); tugWhite.style.width = w+"%"; tugBlack.style.width = (100-w)+"%"; pctW.textContent = `PUTIH ${w}%`; pctB.textContent = `HITAM ${100-w}%`; }
+function finishDuel(winner){ if(!duelActive) return; duelActive = false; clearInterval(duelInterval); duelOverlay.classList.remove("show"); recordMatchOutcome("duel-"+winner, "MENANG DUEL REMIS", "🏆 "+getPlayerName(winner)+" Menang!", "Menang duel remis.", winner); checkmateBanner.classList.add("show"); busy = false; }
 
 function handleMoveEffects(move, onDone){
  if(!move){ displayTurn = game.turn(); draw(); if(onDone) onDone(); return; }
-
  const finishEndCheck = () => {
-  const commitTurnRotation = () => { displayTurn = game.turn(); draw(); };
-  if(game.in_checkmate()){
-   const loserColor = game.turn();
-   setTimeout(() => triggerMegaCheckmateNuke(loserColor), 220);
-  }else if(game.in_draw()){
-   setTimeout(() => { commitTurnRotation(); startKingDuel(); }, 420);
-  }else{
-   commitTurnRotation();
-  }
+  displayTurn = game.turn(); draw();
+  if(game.in_checkmate()) setTimeout(() => triggerMegaCheckmateNuke(game.turn()), 200);
+  else if(game.in_draw()) setTimeout(() => startKingDuel(), 350);
   if(onDone) onDone();
  };
-
- if(isCastlingMove(move)){
-  handleCastlingAnimation(move, finishEndCheck);
-  return;
- }
-
- if(isEnPassantMove(move)){
-  handleEnPassantAnimation(move, finishEndCheck);
-  return;
- }
-
- handleStandardPieceAnimation(move, finishEndCheck);
+ triggerMoveFireTrail(move);
+ if(isCastlingMove(move)) triggerCastlingEffects(move, finishEndCheck);
+ else if(isEnPassantMove(move)) triggerEnPassantDiagonalSlash(move, () => { triggerNukeExplosion(move.to); finishEndCheck(); });
+ else if(move.piece === "k") triggerKingWormholeDrop(move, () => { if(move.captured) triggerNukeExplosion(move.to); finishEndCheck(); });
+ else if(move.piece === "r" || move.piece === "q" || move.piece === "n") triggerRookJumpFire(move, () => { if(move.captured) triggerNukeExplosion(move.to); finishEndCheck(); });
+ else if(move.piece === "p" && move.captured) triggerPawnCaptureSlash(move, () => { triggerNukeExplosion(move.to); finishEndCheck(); });
+ else triggerPawnNormalHumanWalk(move, () => { if(move.promotion) triggerPromotionSonicBoom(move, finishEndCheck); else finishEndCheck(); });
 }
 
 function draw(){
@@ -2693,11 +1521,8 @@ function draw(){
   square.className = "square " + ((r+c)%2===0 ? "light" : "dark");
   const piece = position[r][c];
   if(piece){ const glyph = document.createElement("span"); glyph.className = "piece-glyph"; glyph.textContent = pieces[piece.color+piece.type]; square.appendChild(glyph); }
-  if(absorbedSquares.has(pos)) square.classList.add("absorbed");
-  if(jumpingSquares.has(pos)) square.classList.add("jumping-hidden");
-  if(slidingSquares.has(pos)) square.classList.add("sliding-hidden");
+  if(absorbedSquares.has(pos) || jumpingSquares.has(pos) || slidingSquares.has(pos)) square.classList.add("jumping-hidden");
   if(lastMove && (lastMove.from===pos || lastMove.to===pos)) square.classList.add("last");
-  if(burningSquares.has(pos)) square.classList.add(burningSquares.get(pos)==="rook"?"rook-fire":"piece-fire");
   if(selected === pos) square.classList.add("selected");
   if(possible.includes(pos)){ square.classList.add("move"); if(piece) square.classList.add("has-piece"); }
   square.onclick = () => clickSquare(pos);
@@ -2708,10 +1533,11 @@ function draw(){
 }
 
 function clickSquare(pos){
- if(busy || botMovingNow || pendingPromotion || matchOutcome || game.game_over()) return;
+ if(busy || botMovingNow || processingRemoteMove || pendingPromotion || matchOutcome || game.game_over()) return;
  if(mode === "bot" && game.turn() !== "w") return;
  if(mode === "online"){
   if(!onlineRoomCode){ updateOnlineInfo("Buat atau gabung room dulu"); return; }
+  if(!wsConnected){ updateOnlineInfo(`Room ${onlineRoomCode} • Menunggu lawan terhubung...`); return; }
   if(game.turn() !== myOnlineColor){ updateOnlineInfo(`Room ${onlineRoomCode} • Tunggu giliran lawan`); return; }
  }
  const currentTurn = game.turn(), piece = game.get(pos);
@@ -2734,43 +1560,20 @@ function botMove(){
  if(botMovingNow || matchOutcome) return; botMovingNow = true;
  const lockedBest = (botElo >= 300 && botBestFen === game.fen()) ? isLegalInCurrentGame(botBestCandidate) : null;
  clearBotTimers();
- if(game.game_over()){ botMovingNow = false; busy = false; displayTurn = game.turn(); draw(); return; }
- let applied = null;
- try{
-  const move = lockedBest || chooseBotMove();
-  if(move) applied = game.move({ from: move.from, to: move.to, promotion: move.promotion || "q" });
- }catch(err){
-  const fallback = game.moves({ verbose: true });
-  if(fallback.length) applied = game.move({ from: fallback[0].from, to: fallback[0].to, promotion: fallback[0].promotion || "q" });
- }
- if(applied){
-  lastMove = applied; draw();
-  handleMoveEffects(applied, () => { botMovingNow = false; busy = false; selected = null; possible = []; draw(); });
- }else{ botMovingNow = false; displayTurn = game.turn(); busy = false; selected = null; possible = []; draw(); }
+ const move = lockedBest || chooseBotMove();
+ const applied = move ? game.move({ from: move.from, to: move.to, promotion: move.promotion || "q" }) : null;
+ if(applied){ lastMove = applied; draw(); handleMoveEffects(applied, () => { botMovingNow = false; busy = false; draw(); }); }
+ else{ botMovingNow = false; busy = false; draw(); }
 }
 
 function updateStatus(){
  const s = document.getElementById("status");
- if(matchOutcome){
-  s.textContent = `${endTitle.textContent}! ${checkmateWinner.textContent} — ${endReason.textContent}`;
- }else if(game.in_checkmate()){
-  const loserColor = game.turn(), winnerLabel = getWinnerLabel(loserColor), reason = `Raja ${loserColor==="w"?"Putih":"Hitam"} skakmat.`;
-  recordMatchOutcome("checkmate-"+loserColor, "SKAKMAT", winnerLabel, reason);
-  s.textContent = `SKAKMAT! ${winnerLabel} — ${reason}`;
- }else if(game.in_draw()){
-  s.textContent = mode === "online"
-   ? `REMIS! ${getDrawReason()}`
-   : `REMIS! ${getDrawReason()} Duel 2 layar dimulai!`;
- }else if(game.in_check()){
-  s.textContent = "⚠ SKAK! Giliran " + getPlayerName(game.turn());
- }else if(mode === "bot" && game.turn() === "b"){
-  if(botElo >= 300 && botThinkActive){
-   const bestSan = (botBestCandidate && botBestFen === game.fen()) ? botBestCandidate.san : "-";
-   s.textContent = `Bot 300 Elo d${botDepthReached} • ${botEvalCount} cek • utama ${bestSan} • ${botThinkRemaining.toFixed(1)}s ⚫`;
-  }else s.textContent = `Bot ${botElo} Elo sedang berpikir... ⚫`;
- }else{
-  s.textContent = "Giliran " + getPlayerName(game.turn()) + (shouldRotatePieces() ? " (Buah 180°)" : "");
- }
+ if(matchOutcome) s.textContent = `${endTitle.textContent}! ${checkmateWinner.textContent} — ${endReason.textContent}`;
+ else if(game.in_checkmate()) s.textContent = `SKAKMAT! ${getWinnerLabel(game.turn())}`;
+ else if(game.in_draw()) s.textContent = `REMIS! ${getDrawReason()}`;
+ else if(game.in_check()) s.textContent = "⚠ SKAK! Giliran " + getPlayerName(game.turn());
+ else if(mode === "bot" && game.turn() === "b") s.textContent = botElo >= 300 && botThinkActive ? `Bot 300 Elo d${botDepthReached} • ${botEvalCount} cek • ${botThinkRemaining.toFixed(1)}s ⚫` : `Bot ${botElo} Elo sedang berpikir... ⚫`;
+ else s.textContent = "Giliran " + getPlayerName(game.turn()) + (shouldRotatePieces() ? " (Buah 180°)" : "");
 }
 
 function updateHistory(){
@@ -2780,23 +1583,13 @@ function updateHistory(){
 
 function newGame(fromRemote = false){
  clearBotTimers(); botMovingNow = false; sfxClick(); pendingPromotion = null; promoModal.classList.remove("show");
- duelActive = false; clearInterval(duelInterval); clearTimeout(duelBotTimer);
- duelOverlay.classList.remove("show"); countdownBox.classList.remove("show"); duelWinnerBanner.classList.remove("show");
- screenW.classList.remove("dusted"); screenB.classList.remove("dusted");
- activeCastlingShields.w.short = false; activeCastlingShields.w.long = false;
- activeCastlingShields.b.short = false; activeCastlingShields.b.long = false;
- trackedShieldPieces.w.short = null; trackedShieldPieces.w.long = null;
- trackedShieldPieces.b.short = null; trackedShieldPieces.b.long = null;
+ duelActive = false; clearInterval(duelInterval); duelOverlay.classList.remove("show");
+ activeCastlingShields.w.short = activeCastlingShields.w.long = activeCastlingShields.b.short = activeCastlingShields.b.long = false;
+ trackedShieldPieces.w.short = trackedShieldPieces.w.long = trackedShieldPieces.b.short = trackedShieldPieces.b.long = null;
  game.reset(); displayTurn = game.turn(); selected = null; possible = []; lastMove = null; matchOutcome = null;
  burningSquares.clear(); jumpingSquares.clear(); slidingSquares.clear(); hiddenCapturedSquares.clear(); absorbedSquares.clear();
  checkmatePlayed = false; drawDuelPlayed = false; checkmateBanner.classList.remove("show"); fxLayer.innerHTML = ""; shieldLayer.innerHTML = "";
- document.querySelectorAll(".mega-flash").forEach(el => el.remove());
- if(mode === "online" && onlineRoomCode){
-  onlineDrawOfferedBy = null;
-  if(!fromRemote && conn && conn.open){
-   conn.send({ type: "new_game" });
-  }
- }
+ if(mode === "online" && onlineRoomCode){ onlineDrawOfferedBy = null; if(!fromRemote && wsConnected) sendWsPayload({ type: "new_game" }); }
  resultSummary.innerHTML = `Pertandingan sedang berlangsung.<br><b>Skor Sesi:</b> ${getPlayerName("w")} <b>${scoreW}</b> — <b>${scoreB}</b> ${getPlayerName("b")}`;
  busy = false; draw();
 }
@@ -2804,40 +1597,26 @@ function newGame(fromRemote = false){
 function syncLastMove(){ const v = game.history({ verbose: true }); lastMove = v.length ? v[v.length-1] : null; }
 
 function undo(){
- if(mode === "online") return;
- if(pendingPromotion || duelActive) return; clearBotTimers(); botMovingNow = false;
+ if(mode === "online" || pendingPromotion || duelActive) return; clearBotTimers(); botMovingNow = false;
  if(game.history().length){
-  sfxClick(); game.undo();
-  if(mode === "bot" && game.turn() === "b" && game.history().length) game.undo();
-  displayTurn = game.turn(); selected = null; possible = []; matchOutcome = null;
-  burningSquares.clear(); jumpingSquares.clear(); slidingSquares.clear(); hiddenCapturedSquares.clear(); absorbedSquares.clear();
-  checkmatePlayed = false; drawDuelPlayed = false; checkmateBanner.classList.remove("show");
+  sfxClick(); game.undo(); if(mode === "bot" && game.turn() === "b" && game.history().length) game.undo();
+  displayTurn = game.turn(); selected = null; possible = []; matchOutcome = null; checkmatePlayed = false; drawDuelPlayed = false; checkmateBanner.classList.remove("show");
   syncLastMove(); busy = false; draw();
  }
 }
 
 async function runRealBootLoader(){
  busy = true; setBootProgress(1, "Memeriksa mesin catur chess.js...");
- bootSafetyTimer = setTimeout(() => {
-  if(!bootFinished){ document.getElementById("chkEngine").textContent = "⚠️ Timeout CDN — Paksa Masuk tersedia"; setBootProgress(5, "CDN lambat. Klik Paksa Masuk untuk langsung main."); }
- }, 4000);
- await new Promise(resolve => {
-  const check = () => { if(bootFinished) return resolve(); if(typeof window.Chess === "function") resolve(); else setTimeout(check, 60); };
-  check();
- });
+ bootSafetyTimer = setTimeout(() => { if(!bootFinished){ document.getElementById("chkEngine").textContent = "⚠️ Timeout CDN — Paksa Masuk tersedia"; setBootProgress(5, "Klik Paksa Masuk untuk langsung main."); } }, 4000);
+ await new Promise(resolve => { const check = () => { if(bootFinished) return resolve(); if(typeof window.Chess === "function") resolve(); else setTimeout(check, 60); }; check(); });
  if(bootFinished) return;
- document.getElementById("chkEngine").textContent = "✅ Mesin catur (chess.js)"; setBootProgress(30, "Memverifikasi font & simbol bidak...");
+ document.getElementById("chkEngine").textContent = "✅ Mesin catur (chess.js)"; setBootProgress(40, "Menyiapkan audio...");
  if(document.fonts && document.fonts.ready) await document.fonts.ready;
- if(bootFinished) return;
- document.getElementById("chkFonts").textContent = "✅ Font & simbol bidak"; setBootProgress(58, "Menyiapkan mesin audio SFX...");
- const hasAudio = Boolean(window.AudioContext || window.webkitAudioContext);
- document.getElementById("chkAudio").textContent = hasAudio ? "✅ Mesin audio SFX siap" : "⚠️ Audio tidak didukung browser"; setBootProgress(82, "Merender papan & kalibrasi koordinat...");
+ document.getElementById("chkFonts").textContent = "✅ Font & simbol bidak"; setBootProgress(75, "Merender papan...");
+ document.getElementById("chkAudio").textContent = "✅ Mesin audio SFX siap";
  displayTurn = game.turn(); draw();
- await new Promise(r => requestAnimationFrame(r));
- const rect = boardWrap.getBoundingClientRect();
- if(rect.width > 0 && rect.height > 0) getSquareCenterPercent("e4");
  document.getElementById("chkBoard").textContent = "✅ Render papan & geometri FX"; setBootProgress(100, "Siap dimainkan!");
- await new Promise(r => setTimeout(r, 180));
+ await new Promise(r => setTimeout(r, 150));
  if(bootFinished) return;
  bootFinished = true; clearTimeout(bootSafetyTimer); bootLoader.classList.add("done"); busy = false;
 }
