@@ -71,7 +71,7 @@ h1{color:#65d6ff;margin:0 0 12px}
 }
 .force-enter-btn:active{transform:scale(.97)}
 
-/* Layar Hitam Saat Belum Ketemu Lawan Mabar */
+/* Layar Hitam Tunggu Lawan Mabar */
 #waitingOverlay{
  display:none;
  position:fixed;
@@ -112,8 +112,8 @@ h1{color:#65d6ff;margin:0 0 12px}
 .info{background:#202635;padding:13px;border-radius:12px;margin-bottom:15px}
 .players{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
 .clock-pill{
- background:#0f172a;border:1px solid rgba(101,214,255,.4);color:#ffea61;
- padding:3px 9px;border-radius:999px;font-weight:900;font-variant-numeric:tabular-nums;
+ background:#0f172a;border:1px solid rgba(101,214,255,.45);color:#ffea61;
+ padding:2px 8px;border-radius:999px;font-weight:900;font-variant-numeric:tabular-nums;
 }
 .board-wrap{position:relative;width:100%;aspect-ratio:1 / 1}
 #board{
@@ -207,8 +207,11 @@ h1{color:#65d6ff;margin:0 0 12px}
 }
 .piece-glyph{
  display:inline-block;
- transition:transform .2s ease;
+ transition:transform .28s cubic-bezier(.22,.8,.36,1);
  will-change:transform;
+}
+.pieces-rotated .piece-glyph{
+ transform:rotate(180deg);
 }
 .light{background:#e8d9b5;color:#111}
 .dark{background:#78936b;color:#111}
@@ -227,7 +230,7 @@ h1{color:#65d6ff;margin:0 0 12px}
  opacity:0;
 }
 
-/* Efek Raja & Bidak */
+/* Efek Raja */
 .wormhole-portal{
  position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;
  background:radial-gradient(circle,#05060b 0%,#1d1246 46%,#7c3aed 74%,#38bdf8 94%,transparent 100%);
@@ -237,9 +240,33 @@ h1{color:#65d6ff;margin:0 0 12px}
 }
 .wormhole-portal.open{opacity:1;transform:scale(1.12) rotate(180deg)}
 .wormhole-portal.close{opacity:0;transform:scale(0) rotate(360deg)}
-.king-worm-runner,.castle-king-runner,.rook-jumper,.pawn-human-walker,.pawn-slash-runner,.knight-jumper,.queen-jumper,.dash-runner{
+.king-worm-runner{
  position:absolute;left:0;top:0;font-size:clamp(28px,8.5vw,50px);line-height:1;
- color:#fffbe0;text-shadow:0 0 16px #ff9900,0 0 32px #ff2200;pointer-events:none;z-index:29;will-change:transform,opacity,filter;
+ color:#fffbe0;text-shadow:0 0 18px #a855f7,0 0 34px #ff7b00;pointer-events:none;z-index:29;will-change:transform,opacity,filter;
+}
+.castle-king-runner{
+ position:absolute;left:0;top:0;font-size:clamp(28px,8.5vw,50px);line-height:1;
+ color:#fffbe0;text-shadow:0 0 16px #ffea61,0 0 30px #ff7b00;pointer-events:none;z-index:29;will-change:transform,opacity;
+}
+.board-crack-overlay{position:absolute;inset:0;pointer-events:none;z-index:26;opacity:0;transition:opacity .2s ease}
+.board-crack-overlay.show{opacity:1;animation:crackFade 3s ease-out forwards}
+@keyframes crackFade{0%{opacity:1}75%{opacity:.95}100%{opacity:0}}
+.board-wrap.king-crack-shake{animation:kingCrackShake 3s cubic-bezier(.36,.07,.19,.97)}
+@keyframes kingCrackShake{
+ 0%,100%{transform:translate(0,0) rotate(0deg)}3%{transform:translate(-14px,11px) rotate(-1.5deg)}
+ 6%{transform:translate(15px,-12px) rotate(1.6deg)}10%{transform:translate(-12px,-9px) rotate(-1.2deg)}
+ 15%{transform:translate(10px,8px) rotate(.9deg)}22%{transform:translate(-7px,5px) rotate(-.6deg)}
+ 32%{transform:translate(5px,-4px) rotate(.4deg)}48%{transform:translate(-3px,2px) rotate(-.2deg)}
+ 70%{transform:translate(2px,-1px) rotate(.1deg)}
+}
+
+.rook-jumper{
+ position:absolute;left:0;top:0;font-size:clamp(28px,8.5vw,50px);line-height:1;
+ color:#fffbe0;text-shadow:0 0 18px #ff9900,0 0 36px #ff1e00;pointer-events:none;z-index:29;will-change:transform,opacity,filter;
+}
+.pawn-human-walker{
+ position:absolute;left:0;top:0;font-size:clamp(26px,8vw,46px);line-height:1;
+ color:#fff8dc;text-shadow:0 0 10px #ff7b00;pointer-events:none;z-index:25;will-change:transform,opacity;
 }
 .pawn-footstep{
  position:absolute;left:var(--x,50%);top:var(--y,50%);width:18px;height:18px;margin:-9px 0 0 -9px;
@@ -248,6 +275,10 @@ h1{color:#65d6ff;margin:0 0 12px}
  pointer-events:none;z-index:19;animation:pawnStepFade .38s ease-out forwards;
 }
 @keyframes pawnStepFade{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
+.pawn-slash-runner{
+ position:absolute;left:0;top:0;font-size:clamp(26px,8vw,46px);line-height:1;
+ color:#fffbe0;text-shadow:0 0 16px #ff9900,0 0 34px #ff2200;pointer-events:none;z-index:28;will-change:transform,opacity,filter;
+}
 .pawn-prep-aura{
  position:absolute;left:var(--x,50%);top:var(--y,50%);width:44px;height:44px;margin:-22px 0 0 -22px;
  border-radius:50%;border:3px solid rgba(255,220,110,.95);
@@ -255,8 +286,8 @@ h1{color:#65d6ff;margin:0 0 12px}
  pointer-events:none;z-index:22;animation:pawnPrepAura .34s ease-out forwards;
 }
 @keyframes pawnPrepAura{0%{transform:scale(1.55);opacity:.2}55%{transform:scale(.75);opacity:1}100%{transform:scale(1.65);opacity:0}}
-.pawn-slash-arc,.ep-diagonal-blade{
- position:absolute;height:11px;border-radius:999px;transform-origin:0 50%;
+.pawn-slash-arc{
+ position:absolute;height:10px;border-radius:999px;transform-origin:0 50%;
  background:linear-gradient(90deg,#ffffff 0%,#ffd24c 36%,#ff4800 72%,transparent 100%);
  box-shadow:0 0 22px #ff7b00,0 0 42px #ff1e00;
  pointer-events:none;z-index:25;animation:pawnSlashArc .36s ease-out forwards;
@@ -266,15 +297,104 @@ h1{color:#65d6ff;margin:0 0 12px}
  45%{opacity:1;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(1.08)}
  100%{opacity:0;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(1.22)}
 }
+.ep-diagonal-blade{
+ position:absolute;height:14px;border-radius:999px;transform-origin:0 50%;
+ background:linear-gradient(90deg,#ffffff 0%,#7dd3fc 26%,#ffea61 58%,#ff3b00 88%,transparent 100%);
+ box-shadow:0 0 26px #38bdf8,0 0 48px #ff5500;
+ pointer-events:none;z-index:30;animation:epBladeSweep .52s cubic-bezier(.16,.88,.25,1) forwards;
+}
+@keyframes epBladeSweep{
+ 0%{opacity:0;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(.15)}
+ 28%{opacity:1;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(1.25)}
+ 100%{opacity:0;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(1.45)}
+}
 .ep-fuse-ring{
  position:absolute;left:var(--x,50%);top:var(--y,50%);width:64px;height:64px;margin:-32px 0 0 -32px;
  border-radius:50%;border:4px dashed #ffea61;
  box-shadow:0 0 24px #ff5500,inset 0 0 18px rgba(255,60,0,.65);
- pointer-events:none;z-index:27;animation:epFusePulse 1.2s linear forwards;
+ pointer-events:none;z-index:27;animation:epFusePulse 2s linear forwards;
 }
 @keyframes epFusePulse{
- 0%{transform:scale(1.45) rotate(0deg);opacity:.95}
- 100%{transform:scale(.35) rotate(720deg);opacity:0}
+ 0%{transform:scale(1.45) rotate(0deg);opacity:.95;border-color:#ffea61}
+ 75%{transform:scale(.85) rotate(540deg);opacity:1;border-color:#ff7b00}
+ 100%{transform:scale(.35) rotate(720deg);opacity:0;border-color:#ffffff}
+}
+
+#promoModal{
+ display:none;position:fixed;inset:0;z-index:90;background:rgba(8,11,20,.82);
+ backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;
+}
+#promoModal.show{display:flex}
+.promo-card{
+ background:#1a2133;border:2px solid #65d6ff;border-radius:16px;padding:18px;
+ max-width:340px;width:100%;box-shadow:0 0 32px rgba(101,214,255,.28);
+}
+.promo-title{font-size:18px;font-weight:900;color:#ffea61;margin-bottom:6px}
+.promo-sub{font-size:13px;color:#cbd5e1;margin-bottom:14px}
+.promo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.promo-btn{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ padding:12px 6px;margin:0;background:#28324b;color:#fff;
+ border:1px solid rgba(255,255,255,.18);border-radius:12px;
+}
+.promo-btn:hover{background:#3b4b70;border-color:#ffea61}
+.promo-glyph{font-size:32px;line-height:1}
+.promo-label{font-size:11px;font-weight:bold}
+
+.promo-orbit-piece{
+ position:absolute;left:0;top:0;font-size:clamp(24px,7.6vw,44px);line-height:1;
+ color:#fffbe0;text-shadow:0 0 16px #ff9d00,0 0 32px #ff2200;
+ pointer-events:none;z-index:32;will-change:transform,opacity;
+}
+.sonic-boom-ring{
+ position:absolute;left:var(--x,50%);top:var(--y,50%);width:44px;height:44px;margin:-22px 0 0 -22px;
+ border-radius:50%;border:7px solid #ffffff;
+ box-shadow:0 0 34px #ff9900,0 0 76px #ff1e00,inset 0 0 24px #ffe066;
+ pointer-events:none;z-index:30;animation:sonicBoomRing .92s cubic-bezier(.11,.88,.24,1) forwards;
+}
+.sonic-boom-ring.outer{border-width:4px;border-color:rgba(255,180,50,.92);animation-delay:.08s;animation-duration:1.08s}
+@keyframes sonicBoomRing{0%{transform:scale(.25);opacity:1}45%{opacity:.95}100%{transform:scale(9.2);opacity:0}}
+.sonic-boom-core{
+ position:absolute;left:var(--x,50%);top:var(--y,50%);width:56px;height:56px;margin:-28px 0 0 -28px;
+ border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#ffe875 30%,#ff5500 66%,transparent 100%);
+ box-shadow:0 0 48px #ff7b00,0 0 96px #ff1800;
+ pointer-events:none;z-index:29;animation:sonicBoomCore .95s cubic-bezier(.14,.85,.25,1) forwards;
+}
+@keyframes sonicBoomCore{0%{transform:scale(.2);opacity:1}22%{transform:scale(3.4);opacity:1}100%{transform:scale(6.2);opacity:0}}
+.board-wrap.sonic-shake{animation:sonicShake .95s cubic-bezier(.36,.07,.19,.97)}
+@keyframes sonicShake{
+ 0%,100%{transform:translate(0,0) rotate(0deg)}10%{transform:translate(-14px,10px) rotate(-1.6deg)}
+ 22%{transform:translate(15px,-11px) rotate(1.7deg)}36%{transform:translate(-13px,-8px) rotate(-1.3deg)}
+ 52%{transform:translate(11px,8px) rotate(1deg)}70%{transform:translate(-7px,5px) rotate(-.6deg)}
+ 86%{transform:translate(4px,-3px) rotate(.3deg)}
+}
+
+.square.piece-fire{animation:pieceBurn .85s ease-out}
+.square.rook-fire{animation:rookBurn 1.15s ease-out}
+@keyframes pieceBurn{0%{background:#ff9d00;box-shadow:inset 0 0 14px #ff3300,0 0 10px rgba(255,110,0,.8)}100%{box-shadow:inset 0 0 0 0 transparent}}
+@keyframes rookBurn{
+ 0%{background:#ffae00;box-shadow:inset 0 0 22px #ff2a00,0 0 18px rgba(255,94,0,.95)}
+ 45%{background:#ff5a00;box-shadow:inset 0 0 28px #ffe600,0 0 24px rgba(255,140,0,.9)}
+ 100%{box-shadow:inset 0 0 0 0 transparent}
+}
+.fire-trail-step{
+ position:absolute;width:12.5%;height:12.5%;border-radius:10px;pointer-events:none;z-index:16;
+ background:radial-gradient(circle,rgba(255,252,195,1) 0%,rgba(255,155,0,.92) 48%,rgba(255,34,0,.45) 78%,transparent 100%);
+ box-shadow:0 0 16px #ff6a00,0 0 28px #ff2200;animation:trailPop var(--dur,.78s) ease-out forwards;
+}
+.fire-trail-step.rook-trail{
+ background:radial-gradient(circle,#ffffff 0%,#ffd000 38%,#ff4800 72%,rgba(255,20,0,.55) 100%);
+ box-shadow:0 0 24px #ff8800,0 0 42px #ff1e00;
+}
+@keyframes trailPop{0%{opacity:0;transform:scale(.45)}25%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1.35)}}
+.dash-runner{
+ position:absolute;left:0;top:0;font-size:clamp(26px,8vw,46px);line-height:1;
+ pointer-events:none;will-change:transform,opacity;
+ color:#fff8dc;text-shadow:0 0 16px #ff8800,0 0 34px #ff2200;z-index:27;
+}
+.knight-jumper{
+ position:absolute;left:0;top:0;font-size:clamp(26px,8vw,46px);line-height:1;
+ color:#fff8dc;text-shadow:0 0 14px #ff7b00,0 0 28px #ff2200;pointer-events:none;z-index:26;will-change:transform,opacity;
 }
 .victim-preview{position:absolute;left:0;top:0;font-size:clamp(24px,7.5vw,44px);line-height:1;pointer-events:none;z-index:19}
 .mini-fire-burst{
@@ -283,95 +403,112 @@ h1{color:#65d6ff;margin:0 0 12px}
  box-shadow:0 0 18px #ff6a00,0 0 34px #ff1e00;pointer-events:none;z-index:24;animation:miniFireBurst .58s ease-out forwards;
 }
 @keyframes miniFireBurst{0%{transform:scale(.35);opacity:1}55%{transform:scale(2.4);opacity:.95}100%{transform:scale(3.3);opacity:0}}
-.promo-orbit-piece{
- position:absolute;left:0;top:0;font-size:clamp(24px,7.6vw,44px);line-height:1;
- color:#fffbe0;text-shadow:0 0 16px #ff9d00,0 0 32px #ff2200;
- pointer-events:none;z-index:32;will-change:transform,opacity;
+.queen-jumper{
+ position:absolute;left:0;top:0;font-size:clamp(28px,8.5vw,50px);line-height:1;
+ color:#fffbe0;text-shadow:0 0 18px #ffae00,0 0 36px #ff2a00;pointer-events:none;z-index:29;will-change:transform,opacity,filter;
 }
-.sonic-boom-ring{
- position:absolute;left:var(--x,50%);top:var(--y,50%);width:44px;height:44px;margin:-22px 0 0 -22px;
- border-radius:50%;border:7px solid #ffffff;box-shadow:0 0 34px #ff9900,0 0 76px #ff1e00;
- pointer-events:none;z-index:30;animation:sonicBoomRing .92s cubic-bezier(.11,.88,.24,1) forwards;
-}
-@keyframes sonicBoomRing{0%{transform:scale(.25);opacity:1}100%{transform:scale(9.2);opacity:0}}
-.square.piece-fire{animation:pieceBurn .85s ease-out}
-.square.rook-fire{animation:rookBurn 1.15s ease-out}
-@keyframes pieceBurn{0%{background:#ff9d00;box-shadow:inset 0 0 14px #ff3300}100%{box-shadow:none}}
-@keyframes rookBurn{0%{background:#ffae00;box-shadow:inset 0 0 22px #ff2a00}100%{box-shadow:none}}
-.fire-trail-step{
- position:absolute;width:12.5%;height:12.5%;border-radius:10px;pointer-events:none;z-index:16;
- background:radial-gradient(circle,rgba(255,252,195,1) 0%,rgba(255,155,0,.92) 48%,transparent 100%);
- animation:trailPop var(--dur,.78s) ease-out forwards;
-}
-@keyframes trailPop{0%{opacity:0;transform:scale(.45)}25%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1.35)}}
+
 .board-wrap.nuke-shake{animation:nukeShake .68s cubic-bezier(.36,.07,.19,.97)}
-.board-wrap.mega-shake{animation:megaShake 1.4s cubic-bezier(.36,.07,.19,.97)}
-@keyframes nukeShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-8px,6px)}75%{transform:translate(8px,-6px)}}
-@keyframes megaShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-12px,9px)}50%{transform:translate(12px,-9px)}80%{transform:translate(-8px,5px)}}
+.board-wrap.mega-shake{animation:megaShake 2.8s cubic-bezier(.36,.07,.19,.97)}
+@keyframes nukeShake{
+ 0%,100%{transform:translate(0,0) rotate(0deg)}12%{transform:translate(-9px,6px) rotate(-1deg)}24%{transform:translate(9px,-7px) rotate(1deg)}
+ 36%{transform:translate(-8px,-5px) rotate(-.8deg)}50%{transform:translate(7px,6px) rotate(.8deg)}65%{transform:translate(-5px,3px) rotate(-.4deg)}80%{transform:translate(4px,-3px) rotate(.4deg)}
+}
+@keyframes megaShake{
+ 0%,100%{transform:translate(0,0) rotate(0deg)}6%{transform:translate(-15px,11px) rotate(-1.8deg)}12%{transform:translate(16px,-12px) rotate(1.9deg)}
+ 18%{transform:translate(-14px,-10px) rotate(-1.5deg)}25%{transform:translate(13px,10px) rotate(1.4deg)}34%{transform:translate(-11px,8px) rotate(-1deg)}
+ 45%{transform:translate(10px,-7px) rotate(.9deg)}58%{transform:translate(-7px,5px) rotate(-.6deg)}72%{transform:translate(5px,-4px) rotate(.4deg)}86%{transform:translate(-2px,2px) rotate(-.2deg)}
+}
 .nuke-flash{
  position:absolute;inset:0;
- background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.95) 0%,rgba(255,140,0,.55) 50%,transparent 75%);
+ background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.98) 0%,rgba(255,230,120,.88) 22%,rgba(255,95,0,.55) 48%,transparent 75%);
  pointer-events:none;animation:nukeFlash .55s ease-out forwards;
 }
-@keyframes nukeFlash{0%{opacity:1}100%{opacity:0}}
+@keyframes nukeFlash{0%{opacity:1;transform:scale(.95)}100%{opacity:0;transform:scale(1.06)}}
 .nuke-wave{
  position:absolute;left:var(--x,50%);top:var(--y,50%);width:28px;height:28px;margin:-14px 0 0 -14px;
- border-radius:50%;border:5px solid rgba(255,245,200,.95);pointer-events:none;animation:nukeWave .78s ease-out forwards;
+ border-radius:50%;border:5px solid rgba(255,245,200,.95);box-shadow:0 0 24px rgba(255,140,0,.9),inset 0 0 18px rgba(255,255,255,.7);
+ pointer-events:none;animation:nukeWave .78s cubic-bezier(.16,.84,.44,1) forwards;
 }
 @keyframes nukeWave{0%{transform:scale(.4);opacity:1}100%{transform:scale(9.5);opacity:0}}
 .mushroom-cloud{
  position:absolute;left:var(--x,50%);top:var(--y,50%);width:96px;height:118px;
  transform:translate(-50%,-52%) scale(.25);transform-origin:50% 85%;pointer-events:none;
- animation:mushroomRise 1.6s ease-out forwards;
+ animation:mushroomRise 1.75s cubic-bezier(.18,.82,.25,1) forwards;filter:drop-shadow(0 0 14px rgba(255,110,0,.85));
 }
-.mushroom-stem{position:absolute;left:50%;bottom:6px;width:26px;height:62px;transform:translateX(-50%);border-radius:16px;background:linear-gradient(to top,#474340,#ffbe55)}
-.mushroom-cap{position:absolute;left:50%;top:4px;width:92px;height:46px;transform:translateX(-50%);border-radius:52px;background:radial-gradient(circle,#fff 0%,#ffd24c 36%,#ff5e00 72%)}
-@keyframes mushroomRise{0%{opacity:0;transform:translate(-50%,-45%) scale(.2)}25%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-115%) scale(1.3)}}
+.mushroom-stem{
+ position:absolute;left:50%;bottom:6px;width:26px;height:62px;transform:translateX(-50%);
+ border-radius:16px 16px 10px 10px;background:linear-gradient(to top,#474340 0%,#d96b27 45%,#ffbe55 100%);
+}
+.mushroom-cap{
+ position:absolute;left:50%;top:4px;width:92px;height:46px;transform:translateX(-50%);
+ border-radius:52px 52px 26px 26px;
+ background:radial-gradient(circle at 50% 25%,#ffffff 0%,#ffd24c 36%,#ff5e00 72%,#36312f 100%);
+ box-shadow:0 0 22px rgba(255,120,0,.95);
+}
+.mushroom-cap::before,.mushroom-cap::after{
+ content:"";position:absolute;bottom:-6px;width:34px;height:26px;border-radius:50%;
+ background:radial-gradient(circle at 40% 30%,#ffae38,#6e3418 75%,#2c2827 100%);
+}
+.mushroom-cap::before{left:6px}.mushroom-cap::after{right:6px}
+@keyframes mushroomRise{
+ 0%{opacity:0;transform:translate(-50%,-45%) scale(.2)}18%{opacity:1;transform:translate(-50%,-78%) scale(1.08)}
+ 65%{opacity:.95;transform:translate(-50%,-102%) scale(1.22)}100%{opacity:0;transform:translate(-50%,-118%) scale(1.38)}
+}
 
 #checkmateBanner{
- display:none;position:absolute;inset:0;z-index:45;background:rgba(10,13,22,.84);
+ display:none;position:absolute;inset:0;z-index:45;background:rgba(10,13,22,.82);
  backdrop-filter:blur(3px);align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px;
+ animation:bannerPop .45s ease-out;
 }
 #checkmateBanner.show{display:flex}
-.cm-title{font-size:clamp(30px,9vw,48px);font-weight:900;color:#ffea61;text-shadow:0 0 18px #ff5e00}
-.cm-sub{font-size:16px;font-weight:bold;color:#fff;background:#202635;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,234,97,.5)}
-.cm-reason{font-size:13px;line-height:1.45;color:#dbeafe;background:rgba(16,19,27,.88);padding:10px 14px;border-radius:12px;max-width:340px}
-
-#promoModal{
- display:none;position:fixed;inset:0;z-index:90;background:rgba(8,11,20,.82);
- align-items:center;justify-content:center;padding:16px;
+.cm-title{
+ font-size:clamp(30px,9vw,48px);font-weight:900;letter-spacing:2px;color:#ffea61;
+ text-shadow:0 0 18px #ff5e00,0 0 38px #ff0000,0 4px 0 #10131b;
 }
-#promoModal.show{display:flex}
-.promo-card{background:#1a2133;border:2px solid #65d6ff;border-radius:16px;padding:18px;max-width:340px;width:100%}
-.promo-title{font-size:18px;font-weight:900;color:#ffea61;margin-bottom:6px}
-.promo-sub{font-size:13px;color:#cbd5e1;margin-bottom:14px}
-.promo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.promo-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;margin:0;background:#28324b;color:#fff;border-radius:12px}
-.promo-glyph{font-size:32px;line-height:1}
-.promo-label{font-size:11px;font-weight:bold}
+.cm-sub{
+ font-size:16px;font-weight:bold;color:#ffffff;background:#202635;padding:8px 16px;border-radius:999px;
+ border:1px solid rgba(255,234,97,.5);
+}
+.cm-reason{
+ font-size:13px;line-height:1.45;color:#dbeafe;background:rgba(16,19,27,.88);
+ padding:10px 14px;border-radius:12px;border:1px solid rgba(101,214,255,.35);max-width:340px;
+}
+@keyframes bannerPop{0%{opacity:0;transform:scale(.75)}100%{opacity:1;transform:scale(1)}}
 
 #duelOverlay{
  display:none;position:fixed;inset:0;z-index:80;background:#0b0e17;flex-direction:column;padding:10px;gap:8px;user-select:none;
 }
 #duelOverlay.show{display:flex}
-.duel-screen{flex:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
-.duel-screen.white-screen{background:linear-gradient(180deg,#f5eedc 0%,#d7cbb0 100%);color:#111827}
+.duel-screen{
+ position:relative;flex:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:6px;cursor:pointer;touch-action:manipulation;overflow:hidden;border:3px solid rgba(255,255,255,.22);transition:transform .06s ease-out;
+}
+.duel-screen.white-screen{background:linear-gradient(180deg,#f5eedc 0%,#d7cbb0 100%);color:#111827;transform:rotate(180deg)}
 .duel-screen.black-screen{background:linear-gradient(180deg,#252b3d 0%,#101420 100%);color:#f8fafc}
-.duel-center-hud{background:#192033;border:2px solid #65d6ff;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
-.hud-top{display:flex;justify-content:space-between;font-weight:900;font-size:14px}
+.duel-king{font-size:56px;line-height:1}
+.duel-tag{font-size:15px;font-weight:900;letter-spacing:1px}
+.duel-hint{font-size:12px;opacity:.78;font-weight:bold}
+.duel-center-hud{background:#192033;border:2px solid #65d6ff;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.hud-top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:14px}
 .tug-bar{position:relative;width:100%;height:22px;border-radius:999px;overflow:hidden;background:#252b3d;border:2px solid #fff}
-.tug-white{position:absolute;left:0;top:0;bottom:0;width:50%;background:#f5eedc}
-.tug-black{position:absolute;right:0;top:0;bottom:0;width:50%;background:#141824}
-#duelWinnerBanner{display:none;position:fixed;inset:0;z-index:105;background:rgba(10,13,22,.85);align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px}
+.tug-white{position:absolute;left:0;top:0;bottom:0;width:50%;background:#f5eedc;transition:width .08s linear}
+.tug-black{position:absolute;right:0;top:0;bottom:0;width:50%;background:#141824;transition:width .08s linear}
+
+#duelWinnerBanner{
+ display:none;position:fixed;inset:0;z-index:105;background:rgba(10,13,22,.85);align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px;
+}
 #duelWinnerBanner.show{display:flex}
-.dw-title{font-size:clamp(28px,8vw,42px);font-weight:900;color:#ffea61}
-.dw-sub{font-size:14px;color:#e2e8f0;max-width:340px}
+.dw-title{font-size:clamp(28px,8vw,42px);font-weight:900;color:#ffea61;text-shadow:0 0 22px #ff5e00}
+.dw-sub{font-size:14px;color:#e2e8f0;max-width:340px;line-height:1.45}
 
 button, select, input{
  border:0;border-radius:10px;padding:11px 14px;margin:4px;font-size:14px;font-weight:bold;
  background:#49b9e9;color:#10131b;cursor:pointer;
 }
-select{background:#232c42;color:#f8fafc;border:1px solid rgba(101,214,255,.45)}
+select{
+ background:#232c42;color:#f8fafc;border:1px solid rgba(101,214,255,.45);
+}
 button.active-mode{background:#65d6ff;outline:2px solid #fff}
 button.btn-resign{background:#ef4444;color:#fff}
 button:active{transform:scale(.96)}
@@ -388,10 +525,14 @@ button:active{transform:scale(.96)}
  text-align:center;letter-spacing:2px;cursor:text;
 }
 .online-badge{color:#ffea61;font-weight:bold}
-#history, #matchLog{
- background:#202635;border-radius:10px;padding:12px;margin-top:12px;text-align:left;font-size:13px;
+#history{
+ background:#202635;border-radius:10px;padding:12px;margin-top:15px;text-align:left;
+ max-height:120px;overflow:auto;font-size:14px;
 }
-#history{max-height:120px;overflow:auto}
+#matchLog{
+ background:#192033;border:1px solid rgba(101,214,255,.28);border-radius:10px;padding:12px;margin-top:10px;text-align:left;
+ font-size:13px;line-height:1.5;color:#cbd5e1;
+}
 </style>
 </head>
 
@@ -464,6 +605,7 @@ button:active{transform:scale(.96)}
  <button id="btnPvp" class="active-mode" onclick="setMode('pvp')">👥 2 Orang</button>
  <button id="btnBot" onclick="setMode('bot')">🤖 vs Bot</button>
  <button id="btnOnline" onclick="setMode('online')">🌐 Mabar</button>
+ <button id="btnFlip" class="active-mode" onclick="toggleAutoFlip()">🔄 Putar Buah 180° ON</button>
  <button id="btnSound" onclick="toggleSound()">🔊 Suara ON</button>
  <button onclick="newGame()">🔄 Game Baru</button>
  <button onclick="undo()">↩ Undo</button>
@@ -522,7 +664,8 @@ button:active{transform:scale(.96)}
 <div id="duelOverlay">
  <div class="duel-screen white-screen" id="screenW" onpointerdown="tapDuel('w')">
   <div class="duel-king">♔⚔️</div>
-  <div>KUBU PUTIH — TAP CEPAT!</div>
+  <div class="duel-tag">KUBU PUTIH (ATAS)</div>
+  <div class="duel-hint">TAP CEPAT UNTUK PENUHI WARNA PUTIH!</div>
  </div>
  <div class="duel-center-hud">
   <div class="hud-top">
@@ -537,7 +680,8 @@ button:active{transform:scale(.96)}
  </div>
  <div class="duel-screen black-screen" id="screenB" onpointerdown="tapDuel('b')">
   <div class="duel-king">⚔️♚</div>
-  <div>KUBU HITAM — TAP CEPAT!</div>
+  <div class="duel-tag">KUBU HITAM (BAWAH)</div>
+  <div class="duel-hint">TAP CEPAT UNTUK PENUHI WARNA HITAM!</div>
  </div>
 </div>
 
@@ -574,6 +718,7 @@ function forceEnterGame(){
  setBootProgress(100, "Masuk paksa aktif!");
  bootLoader.classList.add("done");
  busy = false;
+ displayTurn = game.turn();
  draw();
 }
 
@@ -606,7 +751,7 @@ const pieces = {
 };
 
 /* ================= WAKTU PERMAINAN (HOST MABAR) ================= */
-let timeControlSec = 0; // 0 = tak terbatas, 600 = 10 menit, 1800 = 30 menit
+let timeControlSec = 0;
 let clockW = 0;
 let clockB = 0;
 let clockInterval = null;
@@ -683,8 +828,27 @@ let remoteMoveQueue = [];
 let processingRemoteMove = false;
 let onlineResigned = false;
 
-function isBoardFlippedForMe(){
+function isOnlineFlipped(){
  return mode === "online" && myOnlineColor === "b";
+}
+
+function posToCoords(pos){
+ return { c: "abcdefgh".indexOf(pos[0]), r: 8 - parseInt(pos[1], 10) };
+}
+
+function posToVisualRC(pos){
+ const { r, c } = posToCoords(pos);
+ if(isOnlineFlipped()) return { vr: 7 - r, vc: 7 - c };
+ return { vr: r, vc: c };
+}
+
+function coordsToPos(r, c){
+ return "abcdefgh"[c] + (8 - r);
+}
+
+function getSquareCenterPercent(pos){
+ const { vr, vc } = posToVisualRC(pos);
+ return { x: ((vc + 0.5) / 8) * 100, y: ((vr + 0.5) / 8) * 100 };
 }
 
 function showWaitingScreen(title, code, sub){
@@ -733,6 +897,7 @@ function flushRemoteMoveQueue(){
  if(!applied && data.fen){
   game.load(data.fen);
   syncLastMove();
+  displayTurn = game.turn();
   onlineSyncingRemote = false;
   draw();
   startClocks();
@@ -750,6 +915,7 @@ function flushRemoteMoveQueue(){
     game.load(data.fen);
     syncLastMove();
    }
+   displayTurn = game.turn();
    busy = false;
    draw();
    startClocks();
@@ -785,7 +951,7 @@ function setupConnectionEvents(connection){
 
  conn.on("open", () => {
   hideWaitingScreen();
-  updateOnlineInfo(`Room ${onlineRoomCode} • Terhubung! Kamu ${myOnlineColor === "w" ? "Putih ⚪" : "Hitam ⚫"}`);
+  updateOnlineInfo(`Room ${onlineRoomCode} • Terhubung! Kamu ${myOnlineColor === "w" ? "Putih ⚪ (di bawah)" : "Hitam ⚫ (di bawah)"}`);
   if(myOnlineColor === "w"){
    conn.send({ type: "time_control", seconds: timeControlSec });
    conn.send({ type: "sync_fen", fen: game.fen() });
@@ -823,6 +989,7 @@ function setupConnectionEvents(connection){
    if(game.history().length === 0 || data.fen !== game.fen()){
     game.load(data.fen);
     syncLastMove();
+    displayTurn = game.turn();
     busy = false;
     draw();
    }
@@ -889,7 +1056,7 @@ function joinRoomOnline(){
  mode = "online";
  syncModeUI();
  updatePlayerLabels();
- showWaitingScreen("MENGHUBUNGKAN KE ROOM", code, "Menyambungkan ke host (Kamu Hitam ⚫ di bawah)...");
+ showWaitingScreen("MENGHUBUNGKAN KE ROOM", code, "Menyambungkan ke host (Kamu Hitam ⚫ di bawah, Putih di atas)...");
 
  peer = new Peer();
  peer.on("open", () => {
@@ -915,7 +1082,7 @@ function offerOnlineDraw(){
   drawDuelPlayed = true;
   stopClocks();
   busy = true;
-  recordMatchOutcome("draw-agreed", "REMIS", "Pertandingan Seri (Remis)", "Kesepakatan remis antar pemain.");
+  recordMatchOutcome("draw-agreed", "REMIS", "Pertandingan Seri (Remis)", "Kesepakatan remis antar pemain di mode Mabar.");
   checkmateBanner.classList.add("show");
   return;
  }
@@ -926,11 +1093,12 @@ function offerOnlineDraw(){
 
 function stopOnlineRoomLoop(){ hideWaitingScreen(); closeOnlineConnection(); }
 
-/* ================= PERISAI ROKADE ================= */
+/* ================= PERISAI ROKADE PERMANEN (SHORT vs LONG) ================= */
 const SHIELD_ZONES = {
  w:{ short:{squares:["f1","g1","h1","f2","g2","h2"],badge:"🛡️ O-O"}, long:{squares:["a1","b1","c1","d1","a2","b2","c2","d2"],badge:"🛡️ O-O-O"} },
  b:{ short:{squares:["f8","g8","h8","f7","g7","h7"],badge:"🛡️ O-O"}, long:{squares:["a8","b8","c8","d8","a7","b7","c7","d7"],badge:"🛡️ O-O-O"} }
 };
+
 const activeCastlingShields = { w:{short:false,long:false}, b:{short:false,long:false} };
 const trackedShieldPieces = { w:{short:null,long:null}, b:{short:null,long:null} };
 
@@ -956,12 +1124,6 @@ function checkCastlingShieldIntegrity(){
  }
  renderCastlingShields();
 }
-function posToVisualRC(pos){
- const c = "abcdefgh".indexOf(pos[0]);
- const r = 8 - parseInt(pos[1], 10);
- if(isBoardFlippedForMe()) return { vr: 7 - r, vc: 7 - c };
- return { vr: r, vc: c };
-}
 function renderCastlingShields(){
  shieldLayer.innerHTML = "";
  for(const color of ["w","b"]) for(const side of ["short","long"]){
@@ -981,7 +1143,7 @@ function renderCastlingShields(){
  }
 }
 
-/* ================= SFX ================= */
+/* ================= WEB AUDIO SFX ENGINE ================= */
 let audioCtx = null, soundEnabled = true;
 function getAudio(){
  if(!soundEnabled) return null;
@@ -994,27 +1156,48 @@ function toggleSound(){
  document.getElementById("btnSound").textContent = soundEnabled ? "🔊 Suara ON" : "🔇 Suara OFF";
  if(soundEnabled) sfxClick();
 }
-function playTone(f0, f1, dur, wave, peak, delay = 0){
+function playNoise(duration, filterFreq, type, gainPeak, delay = 0){
  const ctx = getAudio(); if(!ctx) return;
- const start = ctx.currentTime + delay;
- const osc = ctx.createOscillator(); osc.type = wave;
- osc.frequency.setValueAtTime(f0, start); osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), start + dur);
- const gain = ctx.createGain();
- gain.gain.setValueAtTime(0.0001, start); gain.gain.exponentialRampToValueAtTime(peak, start + 0.015); gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
- osc.connect(gain); gain.connect(ctx.destination); osc.start(start); osc.stop(start + dur + 0.03);
+ const start = ctx.currentTime + delay, bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+ const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate), data = buffer.getChannelData(0);
+ for(let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+ const src = ctx.createBufferSource(); src.buffer = buffer;
+ const filter = ctx.createBiquadFilter(); filter.type = type; filter.frequency.setValueAtTime(filterFreq, start);
+ const gain = ctx.createGain(); gain.gain.setValueAtTime(0.0001, start); gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+ src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start(start); src.stop(start + duration + 0.02);
+}
+function playTone(freqStart, freqEnd, duration, wave, gainPeak, delay = 0){
+ const ctx = getAudio(); if(!ctx) return;
+ const start = ctx.currentTime + delay, osc = ctx.createOscillator(); osc.type = wave;
+ osc.frequency.setValueAtTime(freqStart, start); osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), start + duration);
+ const gain = ctx.createGain(); gain.gain.setValueAtTime(0.0001, start); gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.015); gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+ osc.connect(gain); gain.connect(ctx.destination); osc.start(start); osc.stop(start + duration + 0.03);
 }
 function sfxClick(){ playTone(620, 880, 0.07, "triangle", 0.14); }
 function sfxSelect(){ playTone(420, 560, 0.06, "sine", 0.1); }
-function sfxPawnStep(){ playTone(165, 95, 0.06, "triangle", 0.08); }
-function sfxSlash(){ playTone(740, 140, 0.2, "sawtooth", 0.2); }
-function sfxJump(){ playTone(220, 680, 0.32, "sine", 0.18); }
-function sfxLand(){ playTone(130, 38, 0.28, "sine", 0.35); }
-function sfxNuke(){ playTone(140, 26, 0.75, "sine", 0.45); }
-function sfxMegaNuke(){ playTone(95, 22, 1.4, "sine", 0.55); }
+function sfxPawnStep(){ playTone(165, 95, 0.06, "triangle", 0.08, 0); }
+function sfxPawnPrep(){ playTone(160, 320, 0.28, "sawtooth", 0.14, 0); playNoise(0.24, 1200, "bandpass", 0.12, 0); }
+function sfxPawnSlash(){ playNoise(0.26, 3100, "highpass", 0.34, 0); playTone(740, 140, 0.2, "sawtooth", 0.22, 0); }
+function sfxEnPassantSlash(){ playNoise(0.38, 3600, "highpass", 0.42, 0); playTone(980, 180, 0.28, "sawtooth", 0.26, 0); }
+function sfxFireTrail(isRook){ if(isRook){ playNoise(0.75, 1300, "bandpass", 0.34, 0); playTone(150, 55, 0.55, "sawtooth", 0.16, 0); }else{ playNoise(0.38, 1800, "bandpass", 0.18, 0); } }
+function sfxDashCharge(isRook){ playTone(isRook ? 110 : 190, isRook ? 260 : 480, 0.15, "sawtooth", isRook ? 0.18 : 0.12, 0); }
+function sfxDashBrake(isRook){ playTone(isRook ? 150 : 220, isRook ? 38 : 65, 0.26, "sine", isRook ? 0.38 : 0.24, 0); }
+function sfxKnightJump(){ playTone(220, 680, 0.36, "sine", 0.2, 0); }
+function sfxKnightLandFire(){ playTone(130, 36, 0.32, "sine", 0.42, 0); }
+function sfxQueenPrep(){ playTone(140, 290, 0.48, "sawtooth", 0.18, 0); }
+function sfxQueenFloat(){ playTone(320, 760, 1.15, "sine", 0.2, 0); }
+function sfxQueenSlamBomb(){ playTone(165, 24, 0.95, "sine", 0.62, 0); playNoise(1.25, 850, "lowpass", 0.54, 0.01); }
+function sfxKingPortalOpen(){ playTone(520, 190, 0.35, "sawtooth", 0.16, 0); }
+function sfxKingSlamCrack3s(){ playTone(140, 22, 1.2, "sine", 0.65, 0); playNoise(2.4, 720, "lowpass", 0.52, 0.02); }
+function sfxPromoOrbit(){ playTone(240, 980, 0.95, "sawtooth", 0.16, 0); }
+function sfxSonicBoomFire(){ playTone(210, 22, 1.05, "sine", 0.68, 0); playNoise(1.25, 2800, "highpass", 0.42, 0); }
+function sfxNukeCapture(){ playTone(140, 26, 0.85, "sine", 0.55, 0); playNoise(1.2, 650, "lowpass", 0.48, 0.02); }
+function sfxMegaNuke3s(){ playTone(95, 22, 2.4, "sine", 0.65, 0); playNoise(2.8, 520, "lowpass", 0.55, 0.02); }
+function sfxSwordSlash(side){ const base = side === "w" ? 950 : 720; playTone(base, base * 0.45, 0.09, "sawtooth", 0.12, 0); }
 
-let mode = "pvp", botElo = 300, showBotArrows = true;
+let mode = "pvp", botElo = 300, showBotArrows = true, autoFlip = true, displayTurn = "w";
 let selected = null, possible = [], lastMove = null, busy = false, botMovingNow = false, pendingPromotion = null;
-let burningSquares = new Map(), jumpingSquares = new Set(), slidingSquares = new Set(), absorbedSquares = new Set();
+let burningSquares = new Map(), jumpingSquares = new Set(), slidingSquares = new Set(), hiddenCapturedSquares = new Map(), absorbedSquares = new Set();
 let checkmatePlayed = false, drawDuelPlayed = false;
 let botThinkInterval = null, botThinkEndAt = 0, botThinkRemaining = 0, botThinkActive = false;
 let botEvalCount = 0, botDepthReached = 0, botRootIdx = 0, botRootScores = new Map(), botBestCandidate = null, botBestFen = null, botScanSample = [];
@@ -1025,14 +1208,15 @@ function clearBotArrows(){ botArrowGroup.innerHTML = ""; }
 function renderBotArrows(){
  clearBotArrows();
  if(!showBotArrows || !botThinkActive || mode !== "bot" || botElo < 300) return;
- const toSvg = (pos) => { const { vr, vc } = posToVisualRC(pos); return { x: (vc + 0.5)*100, y: (vr + 0.5)*100 }; };
+ const toSvgPt = (pos) => { const { vr, vc } = posToVisualRC(pos); return { x: (vc + 0.5) * 100, y: (vr + 0.5) * 100 }; };
  const drawArrow = (fromPos, toPos, isBest) => {
-  const a = toSvg(fromPos), b = toSvg(toPos), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, trim = 24;
+  const a = toSvgPt(fromPos), b = toSvgPt(toPos), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, trim = 24;
   const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-  line.setAttribute("x1", (a.x+(dx/len)*trim).toFixed(1)); line.setAttribute("y1", (a.y+(dy/len)*trim).toFixed(1));
-  line.setAttribute("x2", (b.x-(dx/len)*trim).toFixed(1)); line.setAttribute("y2", (b.y-(dy/len)*trim).toFixed(1));
+  line.setAttribute("x1", (a.x + (dx/len)*trim).toFixed(1)); line.setAttribute("y1", (a.y + (dy/len)*trim).toFixed(1));
+  line.setAttribute("x2", (b.x - (dx/len)*trim).toFixed(1)); line.setAttribute("y2", (b.y - (dy/len)*trim).toFixed(1));
   line.setAttribute("stroke", isBest ? "#ffea61" : "rgba(101,214,255,0.68)");
   line.setAttribute("stroke-width", isBest ? "14" : "7");
+  line.setAttribute("stroke-linecap", "round");
   line.setAttribute("marker-end", isBest ? "url(#arrowBest)" : "url(#arrowScan)");
   botArrowGroup.appendChild(line);
  };
@@ -1043,17 +1227,24 @@ function toggleBotArrows(){
  showBotArrows = !showBotArrows;
  const btn = document.getElementById("btnBotArrows");
  btn.textContent = showBotArrows ? "🏹 Panah Cek Bot 300: ON" : "🏹 Panah Cek Bot 300: OFF";
- btn.classList.toggle("active-mode", showBotArrows);
- renderBotArrows();
+ btn.classList.toggle("active-mode", showBotArrows); sfxClick(); renderBotArrows();
 }
 function clearBotTimers(){
- clearInterval(botThinkInterval); botThinkInterval = null; botThinkActive = false;
- botBestCandidate = null; botBestFen = null; botScanSample = []; clearBotArrows();
+ clearInterval(botThinkInterval); botThinkInterval = null; botThinkEndAt = 0; botThinkRemaining = 0;
+ botThinkActive = false; botEvalCount = 0; botDepthReached = 0; botRootIdx = 0;
+ botRootScores.clear(); botBestCandidate = null; botBestFen = null; botScanSample = []; clearBotArrows();
+}
+function shouldRotatePieces(){ return mode === "pvp" && autoFlip && displayTurn === "b"; }
+function getPieceRotateDeg(){ return shouldRotatePieces() ? 180 : 0; }
+function toggleAutoFlip(){
+ autoFlip = !autoFlip;
+ const btn = document.getElementById("btnFlip");
+ btn.textContent = autoFlip ? "🔄 Putar Buah 180° ON" : "🔄 Putar Buah 180° OFF";
+ btn.classList.toggle("active-mode", autoFlip); sfxClick(); draw();
 }
 function setBotElo(val){
- botElo = Number(val) || 100; updatePlayerLabels();
- if(mode === "bot" && game.turn() === "b" && !game.game_over()) scheduleBotMove();
- else updateStatus();
+ botElo = Number(val) || 100; sfxClick(); updatePlayerLabels();
+ if(mode === "bot" && game.turn() === "b" && !game.game_over()) scheduleBotMove(); else updateStatus();
 }
 function updatePlayerLabels(){
  if(mode === "online"){
@@ -1079,7 +1270,7 @@ function setMode(nextMode){
  syncModeUI(); updatePlayerLabels(); newGame();
 }
 function getPlayerName(color){
- if(mode === "online") return color === myOnlineColor ? `Kamu (${color==="w"?"Putih":"Hitam"})` : `Lawan (${color==="w"?"Putih":"Hitam"})`;
+ if(mode === "online") return color === myOnlineColor ? `Kamu (${color==="w"?"Putih":"Hitam"}) ${color==="w"?"⚪":"⚫"}` : `Lawan (${color==="w"?"Putih":"Hitam"}) ${color==="w"?"⚪":"⚫"}`;
  if(mode === "pvp") return color === "w" ? "Pemain 1 (Putih) ⚪" : "Pemain 2 (Hitam) ⚫";
  return color === "w" ? "Kamu (Putih) ⚪" : `Bot ${botElo} Elo (Hitam) ⚫`;
 }
@@ -1088,7 +1279,7 @@ function getDrawReason(){
  if(game.in_stalemate()) return "Stalemate (Kebuntuan).";
  if(game.in_threefold_repetition()) return "Pengulangan 3x.";
  if(game.insufficient_material()) return "Materi tidak cukup.";
- return "Remis.";
+ return mode === "online" ? "Aturan remis standar Mabar." : "Aturan remis. Duel 2 layar menentukan pemenang.";
 }
 function recordMatchOutcome(key, title, winnerText, reasonText, winnerColor = null){
  if(matchOutcome === key) return;
@@ -1096,17 +1287,25 @@ function recordMatchOutcome(key, title, winnerText, reasonText, winnerColor = nu
  if(winnerColor === "w") scoreW += 1;
  if(winnerColor === "b") scoreB += 1;
  endTitle.textContent = title; checkmateWinner.textContent = winnerText; endReason.textContent = reasonText;
- resultSummary.innerHTML = `<b>Hasil:</b> ${winnerText}<br><b>Alasan:</b> ${reasonText}<br><b>Skor:</b> ${scoreW} — ${scoreB}`;
+ resultSummary.innerHTML = `<b>Hasil:</b> ${winnerText}<br><b>Alasan:</b> ${reasonText}<br><b>Skor Sesi:</b> ${getPlayerName("w")} <b>${scoreW}</b> — <b>${scoreB}</b> ${getPlayerName("b")}`;
 }
-function getSquareCenterPercent(pos){
- const { vr, vc } = posToVisualRC(pos);
- return { x: ((vc + 0.5)/8)*100, y: ((vr + 0.5)/8)*100 };
+function getPathSquares(move){
+ const from = posToCoords(move.from), to = posToCoords(move.to), dr = to.r - from.r, dc = to.c - from.c;
+ if(move.piece === "n") return [move.from, move.to];
+ const steps = Math.max(Math.abs(dr), Math.abs(dc)); if(steps === 0) return [move.from];
+ const path = [];
+ for(let i = 0; i <= steps; i++) path.push(coordsToPos(Math.round(from.r + (dr/steps)*i), Math.round(from.c + (dc/steps)*i)));
+ return path;
 }
-function isCastlingMove(m){ return Boolean(m && m.flags && (m.flags.includes("k") || m.flags.includes("q"))); }
-function isEnPassantMove(m){ return Boolean(m && m.flags && m.flags.includes("e")); }
-
+function isCastlingMove(move){ return Boolean(move && move.flags && (move.flags.includes("k") || move.flags.includes("q"))); }
+function isEnPassantMove(move){ return Boolean(move && move.flags && move.flags.includes("e")); }
+function getCastlingRookSquares(move){
+ const rank = move.color === "w" ? "1" : "8";
+ return move.flags.includes("k") ? { rookFrom: "h"+rank, rookTo: "f"+rank } : { rookFrom: "a"+rank, rookTo: "d"+rank };
+}
 function openPromotionModal(from, to, color, afterDone){
  pendingPromotion = { from, to, color, afterDone };
+ document.getElementById("promoSub").textContent = `Pilih bidak tujuan promosi untuk ${color === "w" ? "Putih" : "Hitam"}:`;
  document.getElementById("promoGlyphQ").textContent = pieces[color + "q"];
  document.getElementById("promoGlyphR").textContent = pieces[color + "r"];
  document.getElementById("promoGlyphB").textContent = pieces[color + "b"];
@@ -1118,26 +1317,33 @@ function choosePromotion(promoPiece){
  const { from, to, afterDone } = pendingPromotion;
  pendingPromotion = null; promoModal.classList.remove("show");
  const move = game.move({ from, to, promotion: promoPiece });
- if(!move){ busy = false; draw(); return; }
+ if(!move){ busy = false; displayTurn = game.turn(); draw(); return; }
  lastMove = move; pushOnlineMove(move); draw(); handleMoveEffects(move, afterDone);
 }
 
 /* ================= BOT ENGINE ================= */
+function hasImmediateMate(color){
+ const fenParts = game.fen().split(" ");
+ if(fenParts[1] !== color) return false;
+ for(const m of game.moves({ verbose: true })){ game.move(m); const mate = game.in_checkmate(); game.undo(); if(mate) return m; }
+ return null;
+}
 function evaluateBoardForBot(color){
  if(game.in_checkmate()) return game.turn() === color ? -100000 : 100000;
  if(game.in_draw()) return 0;
- const val = { p:100, n:320, b:330, r:500, q:900, k:20000 }, b = game.board();
- let s = 0;
- for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p = b[r][c]; if(p) s += (p.color===color?1:-1)*val[p.type]; }
- return s;
+ const values = { p:100, n:320, b:330, r:500, q:900, k:20000 }, b = game.board();
+ let score = 0;
+ for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p = b[r][c]; if(p) score += (p.color===color?1:-1)*values[p.type]; }
+ return score;
 }
 function chooseBotMove(){
  const moves = game.moves({ verbose: true }); if(!moves.length) return null;
- if(botElo <= 100) return moves[Math.floor(Math.random()*moves.length)];
- const botColor = game.turn();
+ if(botElo <= 100) return moves[Math.floor(Math.random() * moves.length)];
+ const botColor = game.turn(), mateMove = hasImmediateMate(botColor);
+ if(mateMove) return mateMove;
  let best = moves[0], bestScore = -Infinity;
- for(const m of moves.slice(0, 28)){
-  game.move(m); const s = evaluateBoardForBot(botColor) + Math.random()*15; game.undo();
+ for(const m of moves.slice(0, 24)){
+  game.move(m); const s = evaluateBoardForBot(botColor) + Math.random()*14; game.undo();
   if(s > bestScore){ bestScore = s; best = m; }
  }
  return best;
@@ -1145,7 +1351,7 @@ function chooseBotMove(){
 function scheduleBotMove(){
  clearBotTimers();
  if(game.game_over() || mode !== "bot" || game.turn() !== "b"){ busy = false; updateStatus(); return; }
- busy = true; botThinkActive = true; botThinkEndAt = performance.now() + (botElo>=300?2500:400);
+ busy = true; botThinkActive = true; botThinkEndAt = performance.now() + (botElo>=300?2200:350);
  botThinkInterval = setInterval(() => {
   const rem = Math.max(0, (botThinkEndAt - performance.now())/1000);
   botThinkRemaining = rem; updateStatus();
@@ -1154,116 +1360,395 @@ function scheduleBotMove(){
 }
 function botMove(){
  if(botMovingNow) return; botMovingNow = true; clearBotTimers();
- const m = chooseBotMove();
- const applied = m ? game.move(m) : null;
+ const m = chooseBotMove(), applied = m ? game.move(m) : null;
  if(applied){
   lastMove = applied; draw();
-  handleMoveEffects(applied, () => { botMovingNow = false; busy = false; selected = null; possible = []; draw(); startClocks(); });
- }else{ botMovingNow = false; busy = false; draw(); }
+  handleMoveEffects(applied, () => { botMovingNow = false; busy = false; selected = null; possible = []; displayTurn = game.turn(); draw(); startClocks(); });
+ }else{ botMovingNow = false; busy = false; displayTurn = game.turn(); draw(); }
 }
 
-/* ================= EFEK & ANIMASI ================= */
+/* ================= ANIMASI & EFEK (TERSERAGAMKAN DENGAN POSISI VISUAL) ================= */
+function triggerCastlingEffects(move, onDone){
+ const isQueenside = Boolean(move && move.flags && move.flags.includes("q"));
+ const shieldSide = isQueenside ? "long" : "short";
+ const rect = boardWrap.getBoundingClientRect(), rot = getPieceRotateDeg();
+ const { rookFrom, rookTo } = getCastlingRookSquares(move);
+ const kFrom = getSquareCenterPercent(move.from), kTo = getSquareCenterPercent(move.to);
+ const rFrom = getSquareCenterPercent(rookFrom), rTo = getSquareCenterPercent(rookTo);
+ const kStartX = (kFrom.x/100)*rect.width, kStartY = (kFrom.y/100)*rect.height, kEndX = (kTo.x/100)*rect.width, kEndY = (kTo.y/100)*rect.height;
+ const rStartX = (rFrom.x/100)*rect.width, rStartY = (rFrom.y/100)*rect.height, rEndX = (rTo.x/100)*rect.width, rEndY = (rTo.y/100)*rect.height;
+ jumpingSquares.add(move.to); jumpingSquares.add(rookTo); draw();
+ activateCastlingShield(move.color, shieldSide);
+ const kingRunner = document.createElement("div"); kingRunner.className = "castle-king-runner"; kingRunner.textContent = pieces[move.color + "k"]; fxLayer.appendChild(kingRunner);
+ const kingMs = isQueenside ? 920 : 480, kingStart = performance.now();
+ let lastFoot = -1, rookStarted = false, kingFinished = false, rookFinished = false;
+ const tryFinish = () => { if(kingFinished && rookFinished && onDone) onDone(); };
+ function triggerRookOldJumpFire(afterRook){
+  sfxKnightJump();
+  const rookJumper = document.createElement("div"); rookJumper.className = "rook-jumper"; rookJumper.textContent = pieces[move.color + "r"]; fxLayer.appendChild(rookJumper);
+  const jumpMs = 420, peakHeight = Math.max(76, rect.height * 0.28), rStartTime = performance.now();
+  function stepRook(now){
+   const t = Math.min((now - rStartTime)/jumpMs, 1), parabola = 4*t*(1-t);
+   rookJumper.style.transform = `translate(${rStartX+(rEndX-rStartX)*t}px,${(rStartY+(rEndY-rStartY)*t)-peakHeight*parabola}px) translate(-50%,-50%) scale(${1+parabola*0.35}) rotate(${rot+(rEndX>=rStartX?12:-12)*(1-2*t)}deg)`;
+   if(t < 1) requestAnimationFrame(stepRook);
+   else{
+    rookJumper.remove(); jumpingSquares.delete(rookTo); burningSquares.set(rookTo, "rook"); draw(); sfxKnightLandFire();
+    const burst = document.createElement("div"); burst.className = "mini-fire-burst"; burst.style.setProperty("--x", rTo.x+"%"); burst.style.setProperty("--y", rTo.y+"%"); fxLayer.appendChild(burst);
+    setTimeout(() => burst.remove(), 620); setTimeout(() => { if(burningSquares.get(rookTo) === "rook") burningSquares.delete(rookTo); draw(); }, 950);
+    if(afterRook) afterRook();
+   }
+  }
+  requestAnimationFrame(stepRook);
+ }
+ function stepKingRun(now){
+  const t = Math.min((now - kingStart)/kingMs, 1);
+  if(isQueenside && !rookStarted && t >= 0.3){ rookStarted = true; triggerRookOldJumpFire(() => { rookFinished = true; tryFinish(); }); }
+  const x = kStartX + (kEndX - kStartX)*t, y = kStartY + (kEndY - kStartY)*t, stride = t*Math.PI*(isQueenside?8:6), stepIdx = Math.floor(t*(isQueenside?8:6));
+  if(stepIdx !== lastFoot && t < 0.96){
+   lastFoot = stepIdx; sfxPawnStep();
+   const foot = document.createElement("div"); foot.className = "pawn-footstep"; foot.style.setProperty("--x", ((x/rect.width)*100)+"%"); foot.style.setProperty("--y", ((y/rect.height)*100)+"%");
+   fxLayer.appendChild(foot); setTimeout(() => foot.remove(), 420);
+  }
+  kingRunner.style.transform = `translate(${x}px,${y-Math.abs(Math.sin(stride))*7}px) translate(-50%,-50%) scale(1.08) rotate(${rot+Math.sin(stride)*14}deg)`;
+  if(t < 1) requestAnimationFrame(stepKingRun);
+  else{ kingRunner.remove(); jumpingSquares.delete(move.to); draw(); kingFinished = true; if(!isQueenside) triggerRookOldJumpFire(() => { rookFinished = true; tryFinish(); }); else tryFinish(); }
+ }
+ requestAnimationFrame(stepKingRun);
+}
+
+function spawnBoardCrackSvg(cx, cy){
+ const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 400 400"); svg.className.baseVal = "board-crack-overlay show";
+ const px = (cx/100)*400, py = (cy/100)*400;
+ [
+  `M ${px} ${py} L ${px-62} ${py-44} L ${px-118} ${py-88} L ${px-165} ${py-72}`,
+  `M ${px} ${py} L ${px+54} ${py-58} L ${px+112} ${py-122} L ${px+148} ${py-162}`,
+  `M ${px} ${py} L ${px+76} ${py+38} L ${px+140} ${py+96} L ${px+185} ${py+125}`,
+  `M ${px} ${py} L ${px-48} ${py+68} L ${px-96} ${py+138} L ${px-134} ${py+178}`
+ ].forEach((d, i) => {
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", d); path.setAttribute("fill", "none"); path.setAttribute("stroke", i%2===0 ? "#fff3b0" : "#120c08");
+  path.setAttribute("stroke-width", i<2 ? "4.5" : "2.8"); svg.appendChild(path);
+ });
+ fxLayer.appendChild(svg); setTimeout(() => svg.remove(), 3050);
+}
+
+function triggerKingWormholeDrop(move, onLanded){
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getSquareCenterPercent(move.from), toPct = getSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const fromX = (fromPct.x/100)*rect.width, fromY = (fromPct.y/100)*rect.height, toX = (toPct.x/100)*rect.width, toY = (toPct.y/100)*rect.height;
+ jumpingSquares.add(move.to);
+ let victimEl = null;
+ if(move.captured){
+  const victimGlyph = pieces[(move.color === "w" ? "b" : "w") + move.captured];
+  hiddenCapturedSquares.set(move.to, victimGlyph);
+  victimEl = document.createElement("div"); victimEl.className = "victim-preview"; victimEl.textContent = victimGlyph;
+  victimEl.style.transform = `translate(${toX}px,${toY}px) translate(-50%,-50%) rotate(${rot}deg)`; fxLayer.appendChild(victimEl);
+ }
+ draw();
+ const kingEl = document.createElement("div"); kingEl.className = "king-worm-runner"; kingEl.textContent = pieces[move.color + "k"]; fxLayer.appendChild(kingEl);
+ const runMs = 360, runStart = performance.now();
+ function runPhase(now){
+  const rt = Math.min((now - runStart)/runMs, 1), stride = rt*Math.PI*4;
+  const microX = fromX + (toX-fromX)*(rt*0.22), microY = fromY + (toY-fromY)*(rt*0.22) - Math.abs(Math.sin(stride))*9;
+  kingEl.style.transform = `translate(${microX}px,${microY}px) translate(-50%,-50%) scale(1.08) rotate(${rot+Math.sin(stride)*14}deg)`;
+  if(rt < 1){ requestAnimationFrame(runPhase); return; }
+  sfxKingPortalOpen();
+  const portalBottom = document.createElement("div"); portalBottom.className = "wormhole-portal";
+  portalBottom.style.left = ((microX/rect.width)*100)+"%"; portalBottom.style.top = ((microY/rect.height)*100)+"%";
+  fxLayer.appendChild(portalBottom); requestAnimationFrame(() => portalBottom.classList.add("open"));
+  const prepMs = 220, hopMs = 200, dropInMs = 240, startTime = performance.now();
+  function phase1(now){
+   const elapsed = now - startTime;
+   if(elapsed < prepMs + hopMs){ requestAnimationFrame(phase1); return; }
+   const t = Math.min((elapsed - prepMs - hopMs)/dropInMs, 1);
+   kingEl.style.transform = `translate(${microX}px,${microY+t*14}px) translate(-50%,-50%) scale(${Math.max(0.05,1-t)}) rotate(${rot+t*240}deg)`;
+   kingEl.style.opacity = String(1-t);
+   if(t < 1) requestAnimationFrame(phase1);
+   else{
+    portalBottom.classList.remove("open"); portalBottom.classList.add("close"); setTimeout(() => portalBottom.remove(), 260);
+    sfxKingPortalOpen();
+    const portalTop = document.createElement("div"); portalTop.className = "wormhole-portal"; portalTop.style.left = toPct.x+"%"; portalTop.style.top = "8%";
+    fxLayer.appendChild(portalTop); requestAnimationFrame(() => portalTop.classList.add("open"));
+    const fallStart = performance.now(), fallMs = 340, topY = rect.height*0.08;
+    function phase2(now){
+     const ft = Math.min((now - fallStart)/fallMs, 1), ease = ft*ft*ft;
+     kingEl.style.opacity = "1"; kingEl.style.transform = `translate(${toX}px,${topY+(toY-topY)*ease}px) translate(-50%,-50%) scale(${0.45+ft*0.9}) rotate(${rot+(1-ft)*160}deg)`;
+     if(ft < 1) requestAnimationFrame(phase2);
+     else{
+      kingEl.remove(); portalTop.classList.remove("open"); portalTop.classList.add("close"); setTimeout(() => portalTop.remove(), 260);
+      if(victimEl) victimEl.remove(); jumpingSquares.delete(move.to); hiddenCapturedSquares.delete(move.to); draw();
+      sfxKingSlamCrack3s(); spawnBoardCrackSvg(toPct.x, toPct.y);
+      boardWrap.classList.remove("king-crack-shake"); void boardWrap.offsetWidth; boardWrap.classList.add("king-crack-shake");
+      setTimeout(() => { boardWrap.classList.remove("king-crack-shake"); if(onLanded) onLanded(); }, 1800);
+     }
+    }
+    requestAnimationFrame(phase2);
+   }
+  }
+  requestAnimationFrame(phase1);
+ }
+ requestAnimationFrame(runPhase);
+}
+
+function triggerRookJumpFire(move, onLanded){
+ sfxKnightJump();
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getSquareCenterPercent(move.from), toPct = getSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
+ jumpingSquares.add(move.to); draw();
+ const jumper = document.createElement("div"); jumper.className = "rook-jumper"; jumper.textContent = pieces[move.color + "r"]; fxLayer.appendChild(jumper);
+ const jumpDuration = 460, arcHeight = Math.max(76, rect.height*0.28), startTime = performance.now();
+ function stepRook(now){
+  const t = Math.min((now - startTime)/jumpDuration, 1), parabola = 4*t*(1-t);
+  jumper.style.transform = `translate(${startX+(endX-startX)*t}px,${(startY+(endY-startY)*t)-arcHeight*parabola}px) translate(-50%,-50%) scale(${1+parabola*0.35}) rotate(${rot}deg)`;
+  if(t < 1) requestAnimationFrame(stepRook);
+  else{
+   jumper.remove(); jumpingSquares.delete(move.to); burningSquares.set(move.to, "rook"); draw(); sfxKnightLandFire();
+   const burst = document.createElement("div"); burst.className = "mini-fire-burst"; burst.style.setProperty("--x", toPct.x+"%"); burst.style.setProperty("--y", toPct.y+"%"); fxLayer.appendChild(burst);
+   setTimeout(() => burst.remove(), 620); setTimeout(() => { if(burningSquares.get(move.to) === "rook") burningSquares.delete(move.to); draw(); }, 950);
+   if(onLanded) onLanded();
+  }
+ }
+ requestAnimationFrame(stepRook);
+}
+
+function triggerPawnNormalHumanWalk(move, onWalked){
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getSquareCenterPercent(move.from), toPct = getSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
+ slidingSquares.add(move.to); draw();
+ const walker = document.createElement("div"); walker.className = "pawn-human-walker"; walker.textContent = pieces[move.color + "p"]; fxLayer.appendChild(walker);
+ const walkDuration = 340, startTime = performance.now();
+ function stepWalk(now){
+  const t = Math.min((now - startTime)/walkDuration, 1);
+  walker.style.transform = `translate(${startX+(endX-startX)*t}px,${startY+(endY-startY)*t-Math.abs(Math.sin(t*Math.PI*4))*6}px) translate(-50%,-50%) rotate(${rot}deg)`;
+  if(t < 1) requestAnimationFrame(stepWalk); else{ walker.remove(); slidingSquares.delete(move.to); draw(); if(onWalked) onWalked(); }
+ }
+ requestAnimationFrame(stepWalk);
+}
+
+function triggerEnPassantDiagonalSlash(move, onSlashed){
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getSquareCenterPercent(move.from), toPct = getSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
+ const dx = endX - startX, dy = endY - startY, dist = Math.hypot(dx, dy) || 1, angleDeg = (Math.atan2(dy, dx)*180)/Math.PI;
+ slidingSquares.add(move.to); draw(); sfxEnPassantSlash();
+ const blade = document.createElement("div"); blade.className = "ep-diagonal-blade"; blade.style.left = startX+"px"; blade.style.top = startY+"px"; blade.style.width = Math.max(48, dist*1.35)+"px"; blade.style.setProperty("--ang", angleDeg+"deg");
+ const fuse = document.createElement("div"); fuse.className = "ep-fuse-ring"; fuse.style.setProperty("--x", toPct.x+"%"); fuse.style.setProperty("--y", toPct.y+"%");
+ fxLayer.append(blade, fuse); setTimeout(() => blade.remove(), 580); setTimeout(() => fuse.remove(), 2050);
+ const runner = document.createElement("div"); runner.className = "pawn-slash-runner"; runner.textContent = pieces[move.color + "p"]; fxLayer.appendChild(runner);
+ const slashMs = 240, startTime = performance.now();
+ function stepDiagonal(now){
+  const t = Math.min((now - startTime)/slashMs, 1), ease = 1 - Math.pow(1-t, 3);
+  runner.style.transform = `translate(${startX+dx*ease}px,${startY+dy*ease}px) translate(-50%,-50%) scale(${1.22-t*0.14}) rotate(${rot+angleDeg*0.55}deg)`;
+  if(t < 1) requestAnimationFrame(stepDiagonal); else{ runner.remove(); slidingSquares.delete(move.to); draw(); if(onSlashed) onSlashed(); }
+ }
+ requestAnimationFrame(stepDiagonal);
+}
+
+function triggerPawnCaptureSlash(move, onSlashed){
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getSquareCenterPercent(move.from), toPct = getSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
+ const dx = endX - startX, dy = endY - startY, dist = Math.hypot(dx, dy) || 1, angleDeg = (Math.atan2(dy, dx)*180)/Math.PI;
+ slidingSquares.add(move.to); draw(); sfxPawnPrep();
+ const aura = document.createElement("div"); aura.className = "pawn-prep-aura"; aura.style.setProperty("--x", fromPct.x+"%"); aura.style.setProperty("--y", fromPct.y+"%"); fxLayer.appendChild(aura); setTimeout(() => aura.remove(), 380);
+ const runner = document.createElement("div"); runner.className = "pawn-slash-runner"; runner.textContent = pieces[move.color + "p"]; fxLayer.appendChild(runner);
+ const prepMs = 260, slashMs = 150, startTime = performance.now(); let slashSoundPlayed = false;
+ function stepPawn(now){
+  const elapsed = now - startTime;
+  if(elapsed < prepMs){ runner.style.transform = `translate(${startX}px,${startY}px) translate(-50%,-50%) rotate(${rot}deg)`; requestAnimationFrame(stepPawn); return; }
+  if(!slashSoundPlayed){
+   slashSoundPlayed = true; sfxPawnSlash();
+   const arc = document.createElement("div"); arc.className = "pawn-slash-arc"; arc.style.left = startX+"px"; arc.style.top = startY+"px"; arc.style.width = Math.max(24, dist+10)+"px"; arc.style.setProperty("--ang", angleDeg+"deg");
+   fxLayer.appendChild(arc); setTimeout(() => arc.remove(), 420);
+  }
+  const t = Math.min((elapsed - prepMs)/slashMs, 1), easeSlash = 1 - Math.pow(1-t, 3);
+  runner.style.transform = `translate(${startX+dx*easeSlash}px,${startY+dy*easeSlash}px) translate(-50%,-50%) scale(${1.28-t*0.28}) rotate(${rot+angleDeg*0.45}deg)`;
+  if(t < 1) requestAnimationFrame(stepPawn); else{ runner.remove(); slidingSquares.delete(move.to); draw(); if(onSlashed) onSlashed(); }
+ }
+ requestAnimationFrame(stepPawn);
+}
+
+function triggerPromotionSonicBoom(move, onComplete){
+ const rect = boardWrap.getBoundingClientRect(), centerPct = getSquareCenterPercent(move.to), cx = (centerPct.x/100)*rect.width, cy = (centerPct.y/100)*rect.height;
+ sfxPromoOrbit();
+ const orbitTypes = ["q","r","b","n"], startRadius = Math.max(46, rect.width*0.19), orbitDuration = 920;
+ const els = orbitTypes.map((type, idx) => { const el = document.createElement("div"); el.className = "promo-orbit-piece"; el.textContent = pieces[move.color + type]; fxLayer.appendChild(el); return { el, baseAngle: (idx/4)*Math.PI*2 }; });
+ const startTime = performance.now();
+ function stepOrbit(now){
+  const t = Math.min((now - startTime)/orbitDuration, 1), mergeCurve = 1 - Math.pow(t, 2.2), radius = startRadius*mergeCurve;
+  els.forEach(({ el, baseAngle }) => {
+   const angle = baseAngle + t*Math.PI*4.5;
+   el.style.transform = `translate(${cx+Math.cos(angle)*radius}px,${cy+Math.sin(angle)*radius}px) translate(-50%,-50%) scale(${0.65+mergeCurve*0.55}) rotate(${t*720}deg)`;
+  });
+  if(t < 1) requestAnimationFrame(stepOrbit);
+  else{
+   els.forEach(({ el }) => el.remove()); sfxSonicBoomFire();
+   boardWrap.classList.remove("sonic-shake"); void boardWrap.offsetWidth; boardWrap.classList.add("sonic-shake");
+   const flash = document.createElement("div"); flash.className = "nuke-flash"; flash.style.setProperty("--x", centerPct.x+"%"); flash.style.setProperty("--y", centerPct.y+"%");
+   const ring1 = document.createElement("div"); ring1.className = "sonic-boom-ring"; ring1.style.setProperty("--x", centerPct.x+"%"); ring1.style.setProperty("--y", centerPct.y+"%");
+   fxLayer.append(flash, ring1);
+   setTimeout(() => { flash.remove(); ring1.remove(); boardWrap.classList.remove("sonic-shake"); }, 960);
+   if(onComplete) onComplete();
+  }
+ }
+ requestAnimationFrame(stepOrbit);
+}
+
+function triggerMoveFireTrail(move){
+ const isRook = move.piece === "r" || move.piece === "q"; sfxFireTrail(isRook);
+ const trail = getPathSquares(move), fireType = isRook ? "rook" : "piece", duration = isRook ? 1150 : 820;
+ trail.forEach((sq, idx) => {
+  const { vr, vc } = posToVisualRC(sq); burningSquares.set(sq, fireType);
+  const stepEl = document.createElement("div"); stepEl.className = "fire-trail-step" + (isRook ? " rook-trail" : "");
+  stepEl.style.left = (vc*12.5)+"%"; stepEl.style.top = (vr*12.5)+"%"; stepEl.style.setProperty("--dur", (isRook?0.95:0.72)+"s"); stepEl.style.animationDelay = (idx*45)+"ms";
+  fxLayer.appendChild(stepEl); setTimeout(() => stepEl.remove(), 1250 + idx*45);
+ });
+ draw(); setTimeout(() => { trail.forEach(sq => { if(burningSquares.get(sq) === fireType) burningSquares.delete(sq); }); draw(); }, duration);
+}
+
+function triggerQueenJumpBomb(move, onLanded){
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getSquareCenterPercent(move.from), toPct = getSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
+ jumpingSquares.add(move.to); draw();
+ const jumper = document.createElement("div"); jumper.className = "queen-jumper"; jumper.textContent = pieces[move.color + "q"]; fxLayer.appendChild(jumper);
+ const prepMs = 400, floatMs = 950, slamMs = 220, peakHeight = Math.max(115, rect.height*0.42);
+ sfxQueenPrep(); const startTime = performance.now(); let floatSoundPlayed = false;
+ function stepQueen(now){
+  const elapsed = now - startTime;
+  if(elapsed < prepMs){ requestAnimationFrame(stepQueen); return; }
+  if(elapsed < prepMs + floatMs){ if(!floatSoundPlayed){ floatSoundPlayed = true; sfxQueenFloat(); } const t = (elapsed-prepMs)/floatMs, slowArc = 1 - Math.pow(1-t, 2.4); jumper.style.transform = `translate(${startX+(endX-startX)*(t*0.72)}px,${startY-peakHeight*slowArc}px) translate(-50%,-50%) scale(${1.05+slowArc*0.68}) rotate(${rot}deg)`; requestAnimationFrame(stepQueen); return; }
+  const t = Math.min((elapsed-prepMs-floatMs)/slamMs, 1), fastFall = t*t*t, peakX = startX+(endX-startX)*0.72, peakY = startY-peakHeight;
+  jumper.style.transform = `translate(${peakX+(endX-peakX)*fastFall}px,${peakY+(endY-peakY)*fastFall}px) translate(-50%,-50%) rotate(${rot}deg)`;
+  if(t < 1) requestAnimationFrame(stepQueen);
+  else{ jumper.remove(); jumpingSquares.delete(move.to); draw(); sfxQueenSlamBomb(); if(onLanded) onLanded(); }
+ }
+ requestAnimationFrame(stepQueen);
+}
+
+function triggerMomentumDash(move, onArrived){
+ const isRook = move.piece === "r"; sfxDashCharge(isRook);
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getSquareCenterPercent(move.from), toPct = getSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
+ slidingSquares.add(move.to); draw();
+ const runner = document.createElement("div"); runner.className = "dash-runner"; runner.textContent = pieces[move.color + move.piece]; fxLayer.appendChild(runner);
+ const startTime = performance.now(), dur = 340;
+ function stepDash(now){
+  const t = Math.min((now - startTime)/dur, 1);
+  runner.style.transform = `translate(${startX+(endX-startX)*t}px,${startY+(endY-startY)*t}px) translate(-50%,-50%) rotate(${rot}deg)`;
+  if(t < 1) requestAnimationFrame(stepDash); else{ runner.remove(); slidingSquares.delete(move.to); draw(); sfxDashBrake(isRook); if(onArrived) onArrived(); }
+ }
+ requestAnimationFrame(stepDash);
+}
+
+function triggerKnightJumpFire(move, onLanded){
+ sfxKnightJump();
+ const rect = boardWrap.getBoundingClientRect(), fromPct = getSquareCenterPercent(move.from), toPct = getSquareCenterPercent(move.to), rot = getPieceRotateDeg();
+ const startX = (fromPct.x/100)*rect.width, startY = (fromPct.y/100)*rect.height, endX = (toPct.x/100)*rect.width, endY = (toPct.y/100)*rect.height;
+ jumpingSquares.add(move.to); draw();
+ const jumper = document.createElement("div"); jumper.className = "knight-jumper"; jumper.textContent = pieces[move.color + "n"]; fxLayer.appendChild(jumper);
+ const jumpDuration = 540, arcHeight = Math.max(64, rect.height*0.25), startTime = performance.now();
+ function stepJump(now){
+  const t = Math.min((now - startTime)/jumpDuration, 1), parabola = 4*t*(1-t);
+  jumper.style.transform = `translate(${startX+(endX-startX)*t}px,${(startY+(endY-startY)*t)-arcHeight*parabola}px) translate(-50%,-50%) rotate(${rot}deg)`;
+  if(t < 1) requestAnimationFrame(stepJump); else{ jumper.remove(); jumpingSquares.delete(move.to); draw(); sfxKnightLandFire(); if(onLanded) onLanded(); }
+ }
+ requestAnimationFrame(stepJump);
+}
+
 function triggerNukeExplosion(pos){
- sfxNuke(); const { x, y } = getSquareCenterPercent(pos);
+ sfxNukeCapture(); const { x, y } = getSquareCenterPercent(pos);
  boardWrap.classList.remove("nuke-shake"); void boardWrap.offsetWidth; boardWrap.classList.add("nuke-shake");
  const flash = document.createElement("div"); flash.className = "nuke-flash"; flash.style.setProperty("--x", x+"%"); flash.style.setProperty("--y", y+"%");
  const wave = document.createElement("div"); wave.className = "nuke-wave"; wave.style.setProperty("--x", x+"%"); wave.style.setProperty("--y", y+"%");
- const cloud = document.createElement("div"); cloud.className = "mushroom-cloud"; cloud.style.setProperty("--x", x+"%"); cloud.style.setProperty("--y", y+"%");
- cloud.innerHTML = `<div class="mushroom-cap"></div><div class="mushroom-stem"></div>`;
+ const cloud = document.createElement("div"); cloud.className = "mushroom-cloud"; cloud.style.setProperty("--x", x+"%"); cloud.style.setProperty("--y", y+"%"); cloud.innerHTML = `<div class="mushroom-cap"></div><div class="mushroom-stem"></div>`;
  fxLayer.append(flash, wave, cloud);
- setTimeout(() => { flash.remove(); wave.remove(); cloud.remove(); }, 1650);
+ setTimeout(() => { flash.remove(); wave.remove(); cloud.remove(); boardWrap.classList.remove("nuke-shake"); }, 1820);
 }
 
-function animatePieceSlide(move, onDone){
- const rect = boardWrap.getBoundingClientRect();
- const fromPct = getSquareCenterPercent(move.from), toPct = getSquareCenterPercent(move.to);
- const sx = (fromPct.x/100)*rect.width, sy = (fromPct.y/100)*rect.height;
- const ex = (toPct.x/100)*rect.width, ey = (toPct.y/100)*rect.height;
- slidingSquares.add(move.to); draw();
- const runner = document.createElement("div");
- runner.className = move.piece === "n" ? "knight-jumper" : "dash-runner";
- runner.textContent = pieces[move.color + move.piece];
- fxLayer.appendChild(runner);
- if(move.captured) sfxSlash(); else sfxJump();
- const start = performance.now(), dur = 280;
- function step(now){
-  const t = Math.min((now - start)/dur, 1);
-  const arc = move.piece === "n" ? Math.sin(t*Math.PI)*48 : 0;
-  runner.style.transform = `translate(${sx+(ex-sx)*t}px,${sy+(ey-sy)*t-arc}px) translate(-50%,-50%) scale(${1+Math.sin(t*Math.PI)*0.18})`;
-  if(t < 1) requestAnimationFrame(step);
-  else{
-   runner.remove(); slidingSquares.delete(move.to);
-   if(isCastlingMove(move)){
-    const rank = move.color === "w" ? "1" : "8";
-    activateCastlingShield(move.color, move.flags.includes("k") ? "short" : "long");
-    burningSquares.set(move.flags.includes("k") ? "f"+rank : "d"+rank, "rook");
-   }
-   if(move.captured || isEnPassantMove(move)) triggerNukeExplosion(move.to);
-   else sfxLand();
-   draw();
-   if(onDone) onDone();
-  }
+function triggerMegaCheckmateNuke(loserColor){
+ clearBotTimers(); stopClocks(); botMovingNow = false;
+ if(checkmatePlayed) return; checkmatePlayed = true; busy = true;
+ const winnerColor = loserColor === "w" ? "b" : "w";
+ recordMatchOutcome("checkmate-"+loserColor, "SKAKMAT", getWinnerLabel(loserColor), `Raja ${loserColor==="w"?"Putih":"Hitam"} terkena skakmat.`, winnerColor);
+ sfxMegaNuke3s(); boardWrap.classList.add("mega-shake");
+ setTimeout(() => { boardWrap.classList.remove("mega-shake"); checkmateBanner.classList.add("show"); busy = false; }, 1400);
+}
+
+function startKingDuel(){
+ clearBotTimers(); stopClocks(); botMovingNow = false;
+ if(drawDuelPlayed) return; drawDuelPlayed = true; busy = true; duelActive = false; whiteShare = 50;
+ if(mode === "online"){
+  recordMatchOutcome("draw-online", "REMIS", "Pertandingan Seri (Remis)", getDrawReason());
+  checkmateBanner.classList.add("show"); busy = false; return;
  }
- requestAnimationFrame(step);
-}
-
-function handleMoveEffects(move, onDone){
- if(!move){ draw(); if(onDone) onDone(); return; }
- busy = true;
- animatePieceSlide(move, () => {
-  if(game.in_checkmate()){
-   if(!checkmatePlayed){
-    checkmatePlayed = true;
-    stopClocks();
-    const loser = game.turn();
-    sfxMegaNuke();
-    boardWrap.classList.add("mega-shake");
-    recordMatchOutcome("cm-"+loser, "SKAKMAT", getWinnerLabel(loser), `Raja ${loser==="w"?"Putih":"Hitam"} skakmat.`, loser==="w"?"b":"w");
-    setTimeout(() => { boardWrap.classList.remove("mega-shake"); checkmateBanner.classList.add("show"); busy = false; if(onDone) onDone(); }, 1100);
-    return;
-   }
-  } else if(game.in_draw()){
-   stopClocks();
-   if(mode === "online"){
-    recordMatchOutcome("draw-online", "REMIS", "Pertandingan Seri (Remis)", getDrawReason());
-    checkmateBanner.classList.add("show");
-   } else {
-    duelOverlay.classList.add("show");
-    duelActive = true; duelEndTime = performance.now() + 10000;
-    duelInterval = setInterval(() => {
-     const rem = Math.max(0, (duelEndTime - performance.now())/1000);
-     duelTimerEl.textContent = rem.toFixed(1) + "s";
-     if(whiteShare >= 100 || whiteShare <= 0 || rem <= 0){
-      clearInterval(duelInterval); duelActive = false;
-      const w = whiteShare >= 50 ? "w" : "b";
-      duelWinnerText.textContent = "🏆 " + getPlayerName(w) + " Menang!";
-      duelWinnerBanner.classList.add("show");
-     }
-    }, 60);
-   }
+ duelOverlay.classList.add("show"); updateTugBar();
+ duelActive = true; duelEndTime = performance.now() + 10000;
+ clearInterval(duelInterval);
+ duelInterval = setInterval(() => {
+  const remaining = Math.max(0, (duelEndTime - performance.now())/1000);
+  duelTimerEl.textContent = remaining.toFixed(1) + "s";
+  if(whiteShare >= 100 || whiteShare <= 0 || remaining <= 0){
+   clearInterval(duelInterval); duelActive = false;
+   const w = whiteShare >= 50 ? "w" : "b";
+   duelWinnerText.textContent = "🏆 " + getPlayerName(w) + " Menang!";
+   duelWinnerReason.textContent = "Hasil duel remis";
+   duelWinnerBanner.classList.add("show"); busy = false;
   }
-  busy = false;
-  if(onDone) onDone();
- });
+ }, 50);
 }
 
 function tapDuel(side){
- if(!duelActive) return;
- whiteShare = side === "w" ? Math.min(100, whiteShare+3) : Math.max(0, whiteShare-3);
- tugWhite.style.width = whiteShare + "%"; tugBlack.style.width = (100-whiteShare) + "%";
- pctW.textContent = `PUTIH ${Math.round(whiteShare)}%`; pctB.textContent = `HITAM ${Math.round(100-whiteShare)}%`;
+ if(!duelActive) return; sfxSwordSlash(side);
+ whiteShare = side === "w" ? Math.min(100, whiteShare + 2.6) : Math.max(0, whiteShare - 2.6);
+ updateTugBar();
+}
+function updateTugBar(){
+ const w = Math.round(whiteShare), b = 100 - w;
+ tugWhite.style.width = w + "%"; tugBlack.style.width = b + "%";
+ pctW.textContent = `PUTIH ${w}%`; pctB.textContent = `HITAM ${b}%`;
+}
+
+function handleCastlingAnimation(move, onDone){ busy = true; triggerCastlingEffects(move, () => { busy = false; if(onDone) onDone(); }); }
+function handleEnPassantAnimation(move, onDone){ busy = true; triggerEnPassantDiagonalSlash(move, () => { setTimeout(() => { triggerNukeExplosion(move.to); busy = false; if(onDone) onDone(); }, 900); }); }
+
+function handleStandardPieceAnimation(move, onDone){
+ triggerMoveFireTrail(move);
+ const afterLanding = () => {
+  if(move.captured) triggerNukeExplosion(move.to);
+  if(move.promotion){ busy = true; triggerPromotionSonicBoom(move, () => { busy = false; if(onDone) onDone(); }); }
+  else if(onDone) onDone();
+ };
+ if(move.piece === "k"){ busy = true; triggerKingWormholeDrop(move, () => { busy = false; afterLanding(); }); }
+ else if(move.piece === "r"){ busy = true; triggerRookJumpFire(move, () => { busy = false; afterLanding(); }); }
+ else if(move.piece === "p" && move.captured){ busy = true; triggerPawnCaptureSlash(move, () => { busy = false; afterLanding(); }); }
+ else if(move.piece === "p"){ busy = true; triggerPawnNormalHumanWalk(move, () => { busy = false; afterLanding(); }); }
+ else if(move.piece === "q"){ busy = true; triggerQueenJumpBomb(move, () => { busy = false; afterLanding(); }); }
+ else if(move.piece === "n"){ busy = true; triggerKnightJumpFire(move, () => { busy = false; afterLanding(); }); }
+ else if(move.piece === "b"){ busy = true; triggerMomentumDash(move, () => { busy = false; afterLanding(); }); }
+ else afterLanding();
+}
+
+function handleMoveEffects(move, onDone){
+ if(!move){ displayTurn = game.turn(); draw(); if(onDone) onDone(); return; }
+ const finishEndCheck = () => {
+  const commitTurnRotation = () => { displayTurn = game.turn(); draw(); };
+  if(game.in_checkmate()){ const loserColor = game.turn(); setTimeout(() => triggerMegaCheckmateNuke(loserColor), 220); }
+  else if(game.in_draw()){ setTimeout(() => { commitTurnRotation(); startKingDuel(); }, 420); }
+  else commitTurnRotation();
+  if(onDone) onDone();
+ };
+ if(isCastlingMove(move)) return handleCastlingAnimation(move, finishEndCheck);
+ if(isEnPassantMove(move)) return handleEnPassantAnimation(move, finishEndCheck);
+ handleStandardPieceAnimation(move, finishEndCheck);
 }
 
 function draw(){
  checkCastlingShieldIntegrity();
- const flip = isBoardFlippedForMe();
- const fragment = document.createDocumentFragment();
- const position = game.board();
+ const flip = isOnlineFlipped();
+ board.classList.toggle("pieces-rotated", shouldRotatePieces());
+ const fragment = document.createDocumentFragment(), position = game.board();
  for(let vr=0;vr<8;vr++){
   for(let vc=0;vc<8;vc++){
    const r = flip ? 7 - vr : vr;
    const c = flip ? 7 - vc : vc;
-   const pos = "abcdefgh"[c] + (8 - r);
+   const pos = coordsToPos(r, c);
    const square = document.createElement("div");
    square.className = "square " + ((r+c)%2===0 ? "light" : "dark");
    const piece = position[r][c];
@@ -1273,7 +1758,9 @@ function draw(){
     glyph.textContent = pieces[piece.color + piece.type];
     square.appendChild(glyph);
    }
-   if(jumpingSquares.has(pos) || slidingSquares.has(pos) || absorbedSquares.has(pos)) square.classList.add("sliding-hidden");
+   if(absorbedSquares.has(pos)) square.classList.add("absorbed");
+   if(jumpingSquares.has(pos)) square.classList.add("jumping-hidden");
+   if(slidingSquares.has(pos)) square.classList.add("sliding-hidden");
    if(lastMove && (lastMove.from===pos || lastMove.to===pos)) square.classList.add("last");
    if(burningSquares.has(pos)) square.classList.add(burningSquares.get(pos)==="rook"?"rook-fire":"piece-fire");
    if(selected === pos) square.classList.add("selected");
@@ -1314,10 +1801,10 @@ function updateStatus(){
  const s = document.getElementById("status");
  if(onlineResigned || timeOutEnded) return;
  if(game.in_checkmate()){
-  const loser = game.turn();
-  s.textContent = "SKAKMAT! " + getWinnerLabel(loser);
+  const loserColor = game.turn(), winnerLabel = getWinnerLabel(loserColor);
+  s.textContent = `SKAKMAT! ${winnerLabel}`;
  }else if(game.in_draw()){
-  s.textContent = "REMIS! " + getDrawReason();
+  s.textContent = `REMIS! ${getDrawReason()}`;
  }else if(game.in_check()){
   s.textContent = "⚠ SKAK! Giliran " + getPlayerName(game.turn());
  }else if(mode === "bot" && game.turn() === "b"){
@@ -1334,12 +1821,12 @@ function syncLastMove(){ const v = game.history({ verbose: true }); lastMove = v
 
 function newGame(fromRemote = false){
  clearBotTimers(); stopClocks(); botMovingNow = false; sfxClick(); pendingPromotion = null; promoModal.classList.remove("show");
- duelOverlay.classList.remove("show"); duelWinnerBanner.classList.remove("show"); checkmateBanner.classList.remove("show");
+ duelActive = false; clearInterval(duelInterval); duelOverlay.classList.remove("show"); duelWinnerBanner.classList.remove("show");
  activeCastlingShields.w.short = false; activeCastlingShields.w.long = false; activeCastlingShields.b.short = false; activeCastlingShields.b.long = false;
- game.reset(); selected = null; possible = []; lastMove = null; matchOutcome = null; onlineResigned = false;
+ game.reset(); displayTurn = game.turn(); selected = null; possible = []; lastMove = null; matchOutcome = null; onlineResigned = false;
  remoteMoveQueue = []; processingRemoteMove = false;
- burningSquares.clear(); jumpingSquares.clear(); slidingSquares.clear(); absorbedSquares.clear();
- checkmatePlayed = false; drawDuelPlayed = false; fxLayer.innerHTML = ""; shieldLayer.innerHTML = "";
+ burningSquares.clear(); jumpingSquares.clear(); slidingSquares.clear(); hiddenCapturedSquares.clear(); absorbedSquares.clear();
+ checkmatePlayed = false; drawDuelPlayed = false; checkmateBanner.classList.remove("show"); fxLayer.innerHTML = ""; shieldLayer.innerHTML = "";
  resetClocks();
  if(mode === "online" && onlineRoomCode){
   onlineDrawOfferedBy = null;
@@ -1349,7 +1836,7 @@ function newGame(fromRemote = false){
   }
   if(conn && conn.open) startClocks();
  }
- resultSummary.innerHTML = `Pertandingan sedang berlangsung.<br><b>Skor:</b> ${scoreW} — ${scoreB}`;
+ resultSummary.innerHTML = `Pertandingan sedang berlangsung.<br><b>Skor Sesi:</b> ${getPlayerName("w")} <b>${scoreW}</b> — <b>${scoreB}</b> ${getPlayerName("b")}`;
  busy = false; draw();
 }
 
@@ -1359,7 +1846,7 @@ function undo(){
  if(game.history().length){
   sfxClick(); game.undo();
   if(mode === "bot" && game.turn() === "b" && game.history().length) game.undo();
-  selected = null; possible = []; matchOutcome = null; checkmatePlayed = false; drawDuelPlayed = false;
+  displayTurn = game.turn(); selected = null; possible = []; matchOutcome = null;
   checkmateBanner.classList.remove("show"); syncLastMove(); busy = false; draw();
  }
 }
@@ -1378,7 +1865,7 @@ async function runRealBootLoader(){
  if(document.fonts && document.fonts.ready) await document.fonts.ready;
  document.getElementById("chkFonts").textContent = "✅ Font & simbol bidak"; setBootProgress(65, "Menyiapkan audio...");
  document.getElementById("chkAudio").textContent = "✅ Mesin audio SFX siap"; setBootProgress(90, "Merender papan...");
- resetClocks(); draw();
+ resetClocks(); displayTurn = game.turn(); draw();
  document.getElementById("chkBoard").textContent = "✅ Render papan siap"; setBootProgress(100, "Siap dimainkan!");
  await new Promise(r => setTimeout(r, 150));
  if(bootFinished) return;
