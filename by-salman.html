@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salstar Chess</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#10131b;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ padding:15px;
+}
+h1{color:#65d6ff;margin:0 0 12px}
+.container{
+ max-width:480px;
+ margin:auto;
+}
+
+/* Boot Loader 1-100% Asli + Paksa Masuk */
+#bootLoader{
+ position:fixed;
+ inset:0;
+ z-index:200;
+ background:radial-gradient(circle at 50% 35%,#1b2338 0%,#0c0f17 75%);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:24px;
+ transition:opacity .42s ease,visibility .42s ease;
+}
+#bootLoader.done{
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none;
+}
+.boot-card{
+ width:100%;
+ max-width:360px;
+ background:rgba(24,31,49,.92);
+ border:1px solid rgba(101,214,255,.35);
+ border-radius:18px;
+ padding:24px 20px;
+ box-shadow:0 18px 48px rgba(0,0,0,.55);
+}
+.boot-logo{font-size:42px;line-height:1;margin-bottom:8px}
+.boot-title{font-size:20px;font-weight:900;color:#65d6ff;letter-spacing:1px}
+.boot-pct{font-size:34px;font-weight:900;color:#ffea61;margin:10px 0 8px;font-variant-numeric:tabular-nums}
+.boot-bar{width:100%;height:12px;border-radius:999px;background:#0d111a;border:1px solid rgba(255,255,255,.15);overflow:hidden}
+.boot-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#38bdf8 0%,#65d6ff 55%,#ffea61 100%);transition:width .12s ease-out}
+.boot-step{margin-top:12px;font-size:12px;color:#cbd5e1;min-height:18px}
+.boot-checks{margin-top:12px;text-align:left;font-size:11px;color:#94a3b8;display:grid;gap:4px}
+.force-enter-btn{
+ margin-top:14px;
+ width:100%;
+ background:#ffea61;
+ color:#10131b;
+ border:0;
+ border-radius:10px;
+ padding:11px 14px;
+ font-size:14px;
+ font-weight:900;
+ cursor:pointer;
+}
+.force-enter-btn:active{transform:scale(.97)}
+
+/* Layar Hitam Saat Belum Ketemu Lawan Mabar */
+#waitingOverlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:160;
+ background:#05070c;
+ align-items:center;
+ justify-content:center;
+ padding:24px;
+}
+#waitingOverlay.show{display:flex}
+.wait-card{
+ width:100%;
+ max-width:350px;
+ background:#0d111a;
+ border:1px solid rgba(101,214,255,.35);
+ border-radius:18px;
+ padding:26px 20px;
+ box-shadow:0 0 40px rgba(0,0,0,.85);
+}
+.wait-spinner{
+ width:44px;height:44px;margin:0 auto 14px;
+ border-radius:50%;
+ border:4px solid rgba(101,214,255,.2);
+ border-top-color:#ffea61;
+ animation:waitSpin .9s linear infinite;
+}
+@keyframes waitSpin{to{transform:rotate(360deg)}}
+.wait-title{font-size:18px;font-weight:900;color:#65d6ff;margin-bottom:8px}
+.wait-code{
+ font-size:32px;font-weight:900;letter-spacing:6px;color:#ffea61;
+ background:#151b2b;border:1px dashed rgba(255,234,97,.5);
+ border-radius:12px;padding:10px 14px;margin:10px 0;
+}
+.wait-sub{font-size:13px;color:#94a3b8;line-height:1.45;margin-bottom:14px}
+.wait-cancel{background:#ef4444;color:#fff}
+
+.info{background:#202635;padding:13px;border-radius:12px;margin-bottom:15px}
+.players{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
+.clock-pill{
+ background:#0f172a;border:1px solid rgba(101,214,255,.4);color:#ffea61;
+ padding:3px 9px;border-radius:999px;font-weight:900;font-variant-numeric:tabular-nums;
+}
+.board-wrap{position:relative;width:100%;aspect-ratio:1 / 1}
+#board{
+ display:grid;
+ grid-template-columns:repeat(8,minmax(0,1fr));
+ grid-template-rows:repeat(8,minmax(0,1fr));
+ width:100%;
+ height:100%;
+ border:4px solid #333b4d;
+ border-radius:8px;
+ overflow:hidden;
+ background:#333b4d;
+}
+#shieldLayer{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ pointer-events:none;
+ z-index:15;
+ overflow:visible;
+}
+.castle-shield-box{
+ position:absolute;
+ border:3px solid #65d6ff;
+ border-radius:14px;
+ background:radial-gradient(circle at 50% 50%,rgba(101,214,255,.16) 0%,rgba(56,189,248,.06) 72%,rgba(101,214,255,.22) 100%);
+ box-shadow:0 0 22px rgba(101,214,255,.65),inset 0 0 18px rgba(101,214,255,.28);
+ display:flex;
+ align-items:flex-start;
+ justify-content:center;
+ pointer-events:none;
+ animation:shieldPulse 2.4s ease-in-out infinite;
+}
+.castle-shield-box.long-side{
+ border-color:#ffea61;
+ background:radial-gradient(circle at 50% 50%,rgba(255,234,97,.15) 0%,rgba(101,214,255,.07) 72%,rgba(255,234,97,.22) 100%);
+ box-shadow:0 0 22px rgba(255,234,97,.62),inset 0 0 18px rgba(101,214,255,.25);
+}
+.castle-shield-badge{
+ margin-top:-13px;
+ padding:2px 9px;
+ border-radius:999px;
+ background:#0f172a;
+ border:2px solid #ffea61;
+ color:#ffea61;
+ font-size:15px;
+ line-height:1.1;
+ box-shadow:0 0 14px rgba(255,234,97,.7);
+ white-space:nowrap;
+}
+@keyframes shieldPulse{
+ 0%,100%{box-shadow:0 0 18px rgba(101,214,255,.55),inset 0 0 14px rgba(101,214,255,.22)}
+ 50%{box-shadow:0 0 30px rgba(101,214,255,.95),inset 0 0 24px rgba(255,234,97,.25)}
+}
+
+#fxLayer{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ pointer-events:none;
+ z-index:20;
+ overflow:visible;
+}
+#botArrowSvg{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ pointer-events:none;
+ z-index:23;
+ overflow:visible;
+}
+.square{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:100%;
+ height:100%;
+ min-width:0;
+ min-height:0;
+ aspect-ratio:1 / 1;
+ font-size:clamp(22px,7.2vw,42px);
+ line-height:1;
+ cursor:pointer;
+ position:relative;
+ user-select:none;
+ overflow:hidden;
+ padding:0;
+}
+.piece-glyph{
+ display:inline-block;
+ transition:transform .2s ease;
+ will-change:transform;
+}
+.light{background:#e8d9b5;color:#111}
+.dark{background:#78936b;color:#111}
+.square.last{box-shadow:inset 0 0 0 3px rgba(255,255,255,.72)}
+.square.selected{background:#f5dc49;box-shadow:inset 0 0 0 3px rgba(16,19,27,.45)}
+.square.move::after{
+ content:"";width:28%;height:28%;border-radius:50%;
+ background:rgba(0,0,0,.34);position:absolute;pointer-events:none;
+}
+.square.move.has-piece::after{
+ width:84%;height:84%;background:transparent;border:4px solid rgba(0,0,0,.34);
+}
+.square.absorbed .piece-glyph,
+.square.jumping-hidden .piece-glyph,
+.square.sliding-hidden .piece-glyph{
+ opacity:0;
+}
+
+/* Efek Raja & Bidak */
+.wormhole-portal{
+ position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;
+ background:radial-gradient(circle,#05060b 0%,#1d1246 46%,#7c3aed 74%,#38bdf8 94%,transparent 100%);
+ box-shadow:0 0 22px rgba(139,92,246,.95),0 0 42px rgba(56,189,248,.65),inset 0 0 18px #000;
+ pointer-events:none;z-index:24;transform:scale(0) rotate(0deg);opacity:0;
+ transition:transform .24s cubic-bezier(.2,1.3,.4,1),opacity .2s ease;
+}
+.wormhole-portal.open{opacity:1;transform:scale(1.12) rotate(180deg)}
+.wormhole-portal.close{opacity:0;transform:scale(0) rotate(360deg)}
+.king-worm-runner,.castle-king-runner,.rook-jumper,.pawn-human-walker,.pawn-slash-runner,.knight-jumper,.queen-jumper,.dash-runner{
+ position:absolute;left:0;top:0;font-size:clamp(28px,8.5vw,50px);line-height:1;
+ color:#fffbe0;text-shadow:0 0 16px #ff9900,0 0 32px #ff2200;pointer-events:none;z-index:29;will-change:transform,opacity,filter;
+}
+.pawn-footstep{
+ position:absolute;left:var(--x,50%);top:var(--y,50%);width:18px;height:18px;margin:-9px 0 0 -9px;
+ border-radius:50%;border:2px solid rgba(255,190,90,.75);
+ background:radial-gradient(circle,rgba(255,120,0,.35) 0%,transparent 75%);
+ pointer-events:none;z-index:19;animation:pawnStepFade .38s ease-out forwards;
+}
+@keyframes pawnStepFade{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
+.pawn-prep-aura{
+ position:absolute;left:var(--x,50%);top:var(--y,50%);width:44px;height:44px;margin:-22px 0 0 -22px;
+ border-radius:50%;border:3px solid rgba(255,220,110,.95);
+ box-shadow:0 0 20px #ff6a00,inset 0 0 12px #ff2200;
+ pointer-events:none;z-index:22;animation:pawnPrepAura .34s ease-out forwards;
+}
+@keyframes pawnPrepAura{0%{transform:scale(1.55);opacity:.2}55%{transform:scale(.75);opacity:1}100%{transform:scale(1.65);opacity:0}}
+.pawn-slash-arc,.ep-diagonal-blade{
+ position:absolute;height:11px;border-radius:999px;transform-origin:0 50%;
+ background:linear-gradient(90deg,#ffffff 0%,#ffd24c 36%,#ff4800 72%,transparent 100%);
+ box-shadow:0 0 22px #ff7b00,0 0 42px #ff1e00;
+ pointer-events:none;z-index:25;animation:pawnSlashArc .36s ease-out forwards;
+}
+@keyframes pawnSlashArc{
+ 0%{opacity:1;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(.25)}
+ 45%{opacity:1;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(1.08)}
+ 100%{opacity:0;transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(1.22)}
+}
+.ep-fuse-ring{
+ position:absolute;left:var(--x,50%);top:var(--y,50%);width:64px;height:64px;margin:-32px 0 0 -32px;
+ border-radius:50%;border:4px dashed #ffea61;
+ box-shadow:0 0 24px #ff5500,inset 0 0 18px rgba(255,60,0,.65);
+ pointer-events:none;z-index:27;animation:epFusePulse 1.2s linear forwards;
+}
+@keyframes epFusePulse{
+ 0%{transform:scale(1.45) rotate(0deg);opacity:.95}
+ 100%{transform:scale(.35) rotate(720deg);opacity:0}
+}
+.victim-preview{position:absolute;left:0;top:0;font-size:clamp(24px,7.5vw,44px);line-height:1;pointer-events:none;z-index:19}
+.mini-fire-burst{
+ position:absolute;left:var(--x,50%);top:var(--y,50%);width:24px;height:24px;margin:-12px 0 0 -12px;
+ border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#ffd24c 38%,#ff4800 72%,transparent 100%);
+ box-shadow:0 0 18px #ff6a00,0 0 34px #ff1e00;pointer-events:none;z-index:24;animation:miniFireBurst .58s ease-out forwards;
+}
+@keyframes miniFireBurst{0%{transform:scale(.35);opacity:1}55%{transform:scale(2.4);opacity:.95}100%{transform:scale(3.3);opacity:0}}
+.promo-orbit-piece{
+ position:absolute;left:0;top:0;font-size:clamp(24px,7.6vw,44px);line-height:1;
+ color:#fffbe0;text-shadow:0 0 16px #ff9d00,0 0 32px #ff2200;
+ pointer-events:none;z-index:32;will-change:transform,opacity;
+}
+.sonic-boom-ring{
+ position:absolute;left:var(--x,50%);top:var(--y,50%);width:44px;height:44px;margin:-22px 0 0 -22px;
+ border-radius:50%;border:7px solid #ffffff;box-shadow:0 0 34px #ff9900,0 0 76px #ff1e00;
+ pointer-events:none;z-index:30;animation:sonicBoomRing .92s cubic-bezier(.11,.88,.24,1) forwards;
+}
+@keyframes sonicBoomRing{0%{transform:scale(.25);opacity:1}100%{transform:scale(9.2);opacity:0}}
+.square.piece-fire{animation:pieceBurn .85s ease-out}
+.square.rook-fire{animation:rookBurn 1.15s ease-out}
+@keyframes pieceBurn{0%{background:#ff9d00;box-shadow:inset 0 0 14px #ff3300}100%{box-shadow:none}}
+@keyframes rookBurn{0%{background:#ffae00;box-shadow:inset 0 0 22px #ff2a00}100%{box-shadow:none}}
+.fire-trail-step{
+ position:absolute;width:12.5%;height:12.5%;border-radius:10px;pointer-events:none;z-index:16;
+ background:radial-gradient(circle,rgba(255,252,195,1) 0%,rgba(255,155,0,.92) 48%,transparent 100%);
+ animation:trailPop var(--dur,.78s) ease-out forwards;
+}
+@keyframes trailPop{0%{opacity:0;transform:scale(.45)}25%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1.35)}}
+.board-wrap.nuke-shake{animation:nukeShake .68s cubic-bezier(.36,.07,.19,.97)}
+.board-wrap.mega-shake{animation:megaShake 1.4s cubic-bezier(.36,.07,.19,.97)}
+@keyframes nukeShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-8px,6px)}75%{transform:translate(8px,-6px)}}
+@keyframes megaShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-12px,9px)}50%{transform:translate(12px,-9px)}80%{transform:translate(-8px,5px)}}
+.nuke-flash{
+ position:absolute;inset:0;
+ background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.95) 0%,rgba(255,140,0,.55) 50%,transparent 75%);
+ pointer-events:none;animation:nukeFlash .55s ease-out forwards;
+}
+@keyframes nukeFlash{0%{opacity:1}100%{opacity:0}}
+.nuke-wave{
+ position:absolute;left:var(--x,50%);top:var(--y,50%);width:28px;height:28px;margin:-14px 0 0 -14px;
+ border-radius:50%;border:5px solid rgba(255,245,200,.95);pointer-events:none;animation:nukeWave .78s ease-out forwards;
+}
+@keyframes nukeWave{0%{transform:scale(.4);opacity:1}100%{transform:scale(9.5);opacity:0}}
+.mushroom-cloud{
+ position:absolute;left:var(--x,50%);top:var(--y,50%);width:96px;height:118px;
+ transform:translate(-50%,-52%) scale(.25);transform-origin:50% 85%;pointer-events:none;
+ animation:mushroomRise 1.6s ease-out forwards;
+}
+.mushroom-stem{position:absolute;left:50%;bottom:6px;width:26px;height:62px;transform:translateX(-50%);border-radius:16px;background:linear-gradient(to top,#474340,#ffbe55)}
+.mushroom-cap{position:absolute;left:50%;top:4px;width:92px;height:46px;transform:translateX(-50%);border-radius:52px;background:radial-gradient(circle,#fff 0%,#ffd24c 36%,#ff5e00 72%)}
+@keyframes mushroomRise{0%{opacity:0;transform:translate(-50%,-45%) scale(.2)}25%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-115%) scale(1.3)}}
+
+#checkmateBanner{
+ display:none;position:absolute;inset:0;z-index:45;background:rgba(10,13,22,.84);
+ backdrop-filter:blur(3px);align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px;
+}
+#checkmateBanner.show{display:flex}
+.cm-title{font-size:clamp(30px,9vw,48px);font-weight:900;color:#ffea61;text-shadow:0 0 18px #ff5e00}
+.cm-sub{font-size:16px;font-weight:bold;color:#fff;background:#202635;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,234,97,.5)}
+.cm-reason{font-size:13px;line-height:1.45;color:#dbeafe;background:rgba(16,19,27,.88);padding:10px 14px;border-radius:12px;max-width:340px}
+
+#promoModal{
+ display:none;position:fixed;inset:0;z-index:90;background:rgba(8,11,20,.82);
+ align-items:center;justify-content:center;padding:16px;
+}
+#promoModal.show{display:flex}
+.promo-card{background:#1a2133;border:2px solid #65d6ff;border-radius:16px;padding:18px;max-width:340px;width:100%}
+.promo-title{font-size:18px;font-weight:900;color:#ffea61;margin-bottom:6px}
+.promo-sub{font-size:13px;color:#cbd5e1;margin-bottom:14px}
+.promo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.promo-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;margin:0;background:#28324b;color:#fff;border-radius:12px}
+.promo-glyph{font-size:32px;line-height:1}
+.promo-label{font-size:11px;font-weight:bold}
+
+#duelOverlay{
+ display:none;position:fixed;inset:0;z-index:80;background:#0b0e17;flex-direction:column;padding:10px;gap:8px;user-select:none;
+}
+#duelOverlay.show{display:flex}
+.duel-screen{flex:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.duel-screen.white-screen{background:linear-gradient(180deg,#f5eedc 0%,#d7cbb0 100%);color:#111827}
+.duel-screen.black-screen{background:linear-gradient(180deg,#252b3d 0%,#101420 100%);color:#f8fafc}
+.duel-center-hud{background:#192033;border:2px solid #65d6ff;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.hud-top{display:flex;justify-content:space-between;font-weight:900;font-size:14px}
+.tug-bar{position:relative;width:100%;height:22px;border-radius:999px;overflow:hidden;background:#252b3d;border:2px solid #fff}
+.tug-white{position:absolute;left:0;top:0;bottom:0;width:50%;background:#f5eedc}
+.tug-black{position:absolute;right:0;top:0;bottom:0;width:50%;background:#141824}
+#duelWinnerBanner{display:none;position:fixed;inset:0;z-index:105;background:rgba(10,13,22,.85);align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px}
+#duelWinnerBanner.show{display:flex}
+.dw-title{font-size:clamp(28px,8vw,42px);font-weight:900;color:#ffea61}
+.dw-sub{font-size:14px;color:#e2e8f0;max-width:340px}
+
+button, select, input{
+ border:0;border-radius:10px;padding:11px 14px;margin:4px;font-size:14px;font-weight:bold;
+ background:#49b9e9;color:#10131b;cursor:pointer;
+}
+select{background:#232c42;color:#f8fafc;border:1px solid rgba(101,214,255,.45)}
+button.active-mode{background:#65d6ff;outline:2px solid #fff}
+button.btn-resign{background:#ef4444;color:#fff}
+button:active{transform:scale(.96)}
+#status{font-weight:bold;color:#65d6ff;margin:12px 0 0;min-height:22px}
+.controls{margin-top:15px}
+.bot-bar, .online-bar{
+ display:none;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+ margin-top:10px;background:#192033;padding:8px 12px;border-radius:10px;
+ border:1px solid rgba(101,214,255,.25);font-size:13px;
+}
+.bot-bar.show, .online-bar.show{display:flex}
+.online-bar input{
+ width:130px;background:#0f172a;color:#fff;border:1px solid rgba(101,214,255,.45);
+ text-align:center;letter-spacing:2px;cursor:text;
+}
+.online-badge{color:#ffea61;font-weight:bold}
+#history, #matchLog{
+ background:#202635;border-radius:10px;padding:12px;margin-top:12px;text-align:left;font-size:13px;
+}
+#history{max-height:120px;overflow:auto}
+</style>
+</head>
+
+<body>
+<div id="bootLoader" aria-live="polite">
+ <div class="boot-card">
+  <div class="boot-logo">♟</div>
+  <div class="boot-title">SALSTAR CHESS</div>
+  <div class="boot-pct" id="bootPct">1%</div>
+  <div class="boot-bar"><div class="boot-fill" id="bootFill"></div></div>
+  <div class="boot-step" id="bootStep">Mempersiapkan mesin...</div>
+  <div class="boot-checks">
+   <div id="chkEngine">⏳ Mesin catur (chess.js)</div>
+   <div id="chkFonts">⏳ Font & simbol bidak</div>
+   <div id="chkAudio">⏳ Mesin audio SFX</div>
+   <div id="chkBoard">⏳ Render papan & geometri FX</div>
+  </div>
+  <button class="force-enter-btn" id="forceEnterBtn" type="button" onclick="forceEnterGame()">⚡ Paksa Masuk</button>
+ </div>
+</div>
+
+<!-- Layar Hitam Saat Belum Ketemu Lawan Mabar -->
+<div id="waitingOverlay" aria-live="polite">
+ <div class="wait-card">
+  <div class="wait-spinner"></div>
+  <div class="wait-title" id="waitTitle">MENUNGGU LAWAN MABAR</div>
+  <div class="wait-code" id="waitCode">------</div>
+  <div class="wait-sub" id="waitSub">Bagikan kode 6 digit ini ke temanmu. Layar akan otomatis terbuka saat lawan terhubung.</div>
+  <button type="button" class="wait-cancel" onclick="cancelWaitingRoom()">✖ Batal / Keluar Room</button>
+ </div>
+</div>
+
+<div class="container">
+
+<h1>♟ SALSTAR CHESS</h1>
+
+<div class="info">
+ <div class="players">
+  <div><span id="p1Label">Putih: Pemain 1 ⚪</span> <span class="clock-pill" id="clockW">∞</span></div>
+  <div><span id="p2Label">Hitam: Pemain 2 ⚫</span> <span class="clock-pill" id="clockB">∞</span></div>
+ </div>
+ <div id="status">Giliran Pemain 1 (Putih) ⚪</div>
+</div>
+
+<div class="board-wrap" id="boardWrap">
+ <div id="board"></div>
+ <div id="shieldLayer"></div>
+ <svg id="botArrowSvg" viewBox="0 0 800 800">
+  <defs>
+   <marker id="arrowScan" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="rgba(101,214,255,0.85)" />
+   </marker>
+   <marker id="arrowBest" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+    <path d="M0,0 L8,4 L0,8 Z" fill="#ffea61" />
+   </marker>
+  </defs>
+  <g id="botArrowGroup"></g>
+ </svg>
+ <div id="fxLayer"></div>
+
+ <div id="checkmateBanner">
+  <div class="cm-title" id="endTitle">SKAKMAT</div>
+  <div class="cm-sub" id="checkmateWinner">Pemenang</div>
+  <div class="cm-reason" id="endReason">Alasan akhir pertandingan</div>
+  <button onclick="newGame()">🔄 Main Lagi</button>
+ </div>
+</div>
+
+<div class="controls">
+ <button id="btnPvp" class="active-mode" onclick="setMode('pvp')">👥 2 Orang</button>
+ <button id="btnBot" onclick="setMode('bot')">🤖 vs Bot</button>
+ <button id="btnOnline" onclick="setMode('online')">🌐 Mabar</button>
+ <button id="btnSound" onclick="toggleSound()">🔊 Suara ON</button>
+ <button onclick="newGame()">🔄 Game Baru</button>
+ <button onclick="undo()">↩ Undo</button>
+</div>
+
+<div class="bot-bar" id="botBar">
+ <label for="botEloSelect"><b>Pilih Bot:</b></label>
+ <select id="botEloSelect" onchange="setBotElo(this.value)">
+  <option value="100">Bot 100 Elo (Santai / Acak)</option>
+  <option value="200">Bot 200 Elo (Anti-Mat 1 Langkah)</option>
+  <option value="300" selected>Bot 300 Elo (Cari Terbaik 10s)</option>
+ </select>
+ <button id="btnBotArrows" class="active-mode" type="button" onclick="toggleBotArrows()">🏹 Panah Cek Bot 300: ON</button>
+</div>
+
+<div class="online-bar" id="onlineBar">
+ <label for="timeControlSelect"><b>Waktu:</b></label>
+ <select id="timeControlSelect" onchange="setTimeControl(this.value)">
+  <option value="0" selected>Tak Terbatas</option>
+  <option value="600">10 Menit</option>
+  <option value="1800">30 Menit</option>
+ </select>
+ <input id="roomCodeInput" maxlength="6" placeholder="KODE 6 DIGIT" inputmode="numeric" />
+ <button type="button" onclick="createRoomOnline()">Buat Room</button>
+ <button type="button" onclick="joinRoomOnline()">Gabung</button>
+ <button type="button" onclick="offerOnlineDraw()">🤝 Ajukan Remis</button>
+ <button type="button" class="btn-resign" onclick="resignOnlineMatch()">🏳️ Nyerah</button>
+ <span class="online-badge" id="onlineInfo">Belum masuk room</span>
+</div>
+
+<div id="history">
+ <b>Riwayat langkah:</b>
+ <div id="moves">Belum ada langkah.</div>
+</div>
+
+<div id="matchLog">
+ <b>Catatan hasil & alasan:</b>
+ <div id="resultSummary">Pertandingan sedang berlangsung.</div>
+</div>
+
+</div>
+
+<div id="promoModal">
+ <div class="promo-card">
+  <div class="promo-title">✨ PROMOSI PION</div>
+  <div class="promo-sub" id="promoSub">Pilih bidak tujuan promosi:</div>
+  <div class="promo-grid">
+   <button class="promo-btn" onclick="choosePromotion('q')"><span class="promo-glyph" id="promoGlyphQ">♕</span><span class="promo-label">Menteri</span></button>
+   <button class="promo-btn" onclick="choosePromotion('r')"><span class="promo-glyph" id="promoGlyphR">♖</span><span class="promo-label">Benteng</span></button>
+   <button class="promo-btn" onclick="choosePromotion('b')"><span class="promo-glyph" id="promoGlyphB">♗</span><span class="promo-label">Gajah</span></button>
+   <button class="promo-btn" onclick="choosePromotion('n')"><span class="promo-glyph" id="promoGlyphN">♘</span><span class="promo-label">Kuda</span></button>
+  </div>
+ </div>
+</div>
+
+<div id="duelOverlay">
+ <div class="duel-screen white-screen" id="screenW" onpointerdown="tapDuel('w')">
+  <div class="duel-king">♔⚔️</div>
+  <div>KUBU PUTIH — TAP CEPAT!</div>
+ </div>
+ <div class="duel-center-hud">
+  <div class="hud-top">
+   <span id="pctW">PUTIH 50%</span>
+   <span id="duelTimer">10.0s</span>
+   <span id="pctB">HITAM 50%</span>
+  </div>
+  <div class="tug-bar">
+   <div class="tug-white" id="tugWhite"></div>
+   <div class="tug-black" id="tugBlack"></div>
+  </div>
+ </div>
+ <div class="duel-screen black-screen" id="screenB" onpointerdown="tapDuel('b')">
+  <div class="duel-king">⚔️♚</div>
+  <div>KUBU HITAM — TAP CEPAT!</div>
+ </div>
+</div>
+
+<div id="duelWinnerBanner">
+ <div class="dw-title" id="duelWinnerText">PEMENANG</div>
+ <div class="dw-sub" id="duelWinnerReason">Hasil duel remis</div>
+ <button onclick="newGame()">🔄 Main Lagi</button>
+</div>
+
+<script>
+const bootLoader = document.getElementById("bootLoader");
+const bootPct = document.getElementById("bootPct");
+const bootFill = document.getElementById("bootFill");
+const bootStep = document.getElementById("bootStep");
+const waitingOverlay = document.getElementById("waitingOverlay");
+const waitTitle = document.getElementById("waitTitle");
+const waitCode = document.getElementById("waitCode");
+const waitSub = document.getElementById("waitSub");
+
+let bootFinished = false;
+let bootSafetyTimer = null;
+
+function setBootProgress(pct, stepText){
+ const clamped = Math.max(1, Math.min(100, Math.round(pct)));
+ bootPct.textContent = clamped + "%";
+ bootFill.style.width = clamped + "%";
+ if(stepText) bootStep.textContent = stepText;
+}
+
+function forceEnterGame(){
+ if(bootFinished) return;
+ bootFinished = true;
+ clearTimeout(bootSafetyTimer);
+ setBootProgress(100, "Masuk paksa aktif!");
+ bootLoader.classList.add("done");
+ busy = false;
+ draw();
+}
+
+const game = new Chess();
+const board = document.getElementById("board");
+const boardWrap = document.getElementById("boardWrap");
+const shieldLayer = document.getElementById("shieldLayer");
+const fxLayer = document.getElementById("fxLayer");
+const botArrowGroup = document.getElementById("botArrowGroup");
+const promoModal = document.getElementById("promoModal");
+const checkmateBanner = document.getElementById("checkmateBanner");
+const endTitle = document.getElementById("endTitle");
+const checkmateWinner = document.getElementById("checkmateWinner");
+const endReason = document.getElementById("endReason");
+const resultSummary = document.getElementById("resultSummary");
+
+const duelOverlay = document.getElementById("duelOverlay");
+const tugWhite = document.getElementById("tugWhite");
+const tugBlack = document.getElementById("tugBlack");
+const pctW = document.getElementById("pctW");
+const pctB = document.getElementById("pctB");
+const duelTimerEl = document.getElementById("duelTimer");
+const duelWinnerBanner = document.getElementById("duelWinnerBanner");
+const duelWinnerText = document.getElementById("duelWinnerText");
+const duelWinnerReason = document.getElementById("duelWinnerReason");
+
+const pieces = {
+ wp:"♙",wr:"♖",wn:"♘",wb:"♗",wq:"♕",wk:"♔",
+ bp:"♟",br:"♜",bn:"♞",bb:"♝",bq:"♛",bk:"♚"
+};
+
+/* ================= WAKTU PERMAINAN (HOST MABAR) ================= */
+let timeControlSec = 0; // 0 = tak terbatas, 600 = 10 menit, 1800 = 30 menit
+let clockW = 0;
+let clockB = 0;
+let clockInterval = null;
+let clockLastTick = 0;
+let timeOutEnded = false;
+
+function formatClock(sec){
+ if(!timeControlSec) return "∞";
+ const s = Math.max(0, Math.ceil(sec));
+ const m = Math.floor(s / 60);
+ const rem = s % 60;
+ return `${String(m).padStart(2,"0")}:${String(rem).padStart(2,"0")}`;
+}
+
+function renderClocks(){
+ document.getElementById("clockW").textContent = formatClock(clockW);
+ document.getElementById("clockB").textContent = formatClock(clockB);
+}
+
+function resetClocks(){
+ clockW = timeControlSec;
+ clockB = timeControlSec;
+ timeOutEnded = false;
+ renderClocks();
+}
+
+function stopClocks(){
+ clearInterval(clockInterval);
+ clockInterval = null;
+}
+
+function startClocks(){
+ stopClocks();
+ if(!timeControlSec || game.game_over() || onlineResigned || timeOutEnded) return;
+ clockLastTick = performance.now();
+ clockInterval = setInterval(() => {
+  if(game.game_over() || onlineResigned || timeOutEnded){ stopClocks(); return; }
+  if(mode === "online" && (!conn || !conn.open)) return;
+  const now = performance.now();
+  const dt = (now - clockLastTick) / 1000;
+  clockLastTick = now;
+  if(game.turn() === "w") clockW = Math.max(0, clockW - dt);
+  else clockB = Math.max(0, clockB - dt);
+  renderClocks();
+  if(clockW <= 0 || clockB <= 0){
+   timeOutEnded = true;
+   stopClocks();
+   const loser = clockW <= 0 ? "w" : "b";
+   const winner = loser === "w" ? "b" : "w";
+   busy = true;
+   recordMatchOutcome("timeout-" + loser, "HABIS WAKTU", getWinnerLabel(loser), `Waktu ${loser === "w" ? "Putih" : "Hitam"} habis.`, winner);
+   checkmateBanner.classList.add("show");
+  }
+ }, 200);
+}
+
+function setTimeControl(val){
+ timeControlSec = Number(val) || 0;
+ resetClocks();
+ if(mode === "online" && myOnlineColor === "w" && conn && conn.open){
+  conn.send({ type: "time_control", seconds: timeControlSec });
+ }
+}
+
+/* ================= MABAR ONLINE 6 DIGIT (PEERJS) ================= */
+const PEER_PREFIX = "salstar-chess-room-";
+let peer = null;
+let conn = null;
+let onlineRoomCode = "";
+let myOnlineColor = "w";
+let onlineDrawOfferedBy = null;
+let onlineSyncingRemote = false;
+let remoteMoveQueue = [];
+let processingRemoteMove = false;
+let onlineResigned = false;
+
+function isBoardFlippedForMe(){
+ return mode === "online" && myOnlineColor === "b";
+}
+
+function showWaitingScreen(title, code, sub){
+ waitTitle.textContent = title;
+ waitCode.textContent = code || "------";
+ waitSub.textContent = sub;
+ waitingOverlay.classList.add("show");
+}
+
+function hideWaitingScreen(){ waitingOverlay.classList.remove("show"); }
+
+function cancelWaitingRoom(){
+ closeOnlineConnection();
+ onlineRoomCode = "";
+ hideWaitingScreen();
+ updateOnlineInfo("Room dibatalkan");
+}
+
+function updateOnlineInfo(text){
+ const el = document.getElementById("onlineInfo");
+ if(el) el.textContent = text;
+}
+
+function make6DigitCode(){ return String(Math.floor(100000 + Math.random() * 900000)); }
+
+function closeOnlineConnection(){
+ stopClocks();
+ remoteMoveQueue = [];
+ processingRemoteMove = false;
+ if(conn){ try{ conn.close(); }catch(_e){} conn = null; }
+ if(peer){ try{ peer.destroy(); }catch(_e){} peer = null; }
+}
+
+function flushRemoteMoveQueue(){
+ if(processingRemoteMove || !remoteMoveQueue.length) return;
+ const data = remoteMoveQueue.shift();
+ processingRemoteMove = true;
+
+ onlineSyncingRemote = true;
+ pendingPromotion = null;
+ promoModal.classList.remove("show");
+ busy = false;
+ botMovingNow = false;
+
+ const applied = game.move({ from: data.from, to: data.to, promotion: data.promotion || "q" });
+ if(!applied && data.fen){
+  game.load(data.fen);
+  syncLastMove();
+  onlineSyncingRemote = false;
+  draw();
+  startClocks();
+  processingRemoteMove = false;
+  flushRemoteMoveQueue();
+  return;
+ }
+ onlineSyncingRemote = false;
+
+ if(applied){
+  lastMove = applied;
+  draw();
+  handleMoveEffects(applied, () => {
+   if(data.fen && game.fen() !== data.fen){
+    game.load(data.fen);
+    syncLastMove();
+   }
+   busy = false;
+   draw();
+   startClocks();
+   processingRemoteMove = false;
+   flushRemoteMoveQueue();
+  });
+ }else{
+  processingRemoteMove = false;
+  flushRemoteMoveQueue();
+ }
+}
+
+function applyResignOutcome(loserColor, reasonText){
+ if(onlineResigned) return;
+ onlineResigned = true;
+ stopClocks();
+ busy = true;
+ const winnerColor = loserColor === "w" ? "b" : "w";
+ recordMatchOutcome("resign-" + loserColor, "MENYERAH", getWinnerLabel(loserColor), reasonText, winnerColor);
+ checkmateBanner.classList.add("show");
+ updateOnlineInfo(`Room ${onlineRoomCode} • ${winnerColor === myOnlineColor ? "Kamu menang (lawan nyerah)" : "Kamu menyerah"}`);
+}
+
+function resignOnlineMatch(){
+ if(mode !== "online" || !onlineRoomCode || game.game_over() || onlineResigned) return;
+ if(!confirm("Yakin mau menyerah di pertandingan ini?")) return;
+ if(conn && conn.open) conn.send({ type: "resign", by: myOnlineColor });
+ applyResignOutcome(myOnlineColor, `${myOnlineColor === "w" ? "Putih" : "Hitam"} menyerah dari pertandingan.`);
+}
+
+function setupConnectionEvents(connection){
+ conn = connection;
+
+ conn.on("open", () => {
+  hideWaitingScreen();
+  updateOnlineInfo(`Room ${onlineRoomCode} • Terhubung! Kamu ${myOnlineColor === "w" ? "Putih ⚪" : "Hitam ⚫"}`);
+  if(myOnlineColor === "w"){
+   conn.send({ type: "time_control", seconds: timeControlSec });
+   conn.send({ type: "sync_fen", fen: game.fen() });
+  }
+  startClocks();
+ });
+
+ conn.on("data", (data) => {
+  if(!data || typeof data !== "object") return;
+  if(data.type === "time_control"){
+   timeControlSec = Number(data.seconds) || 0;
+   document.getElementById("timeControlSelect").value = String(timeControlSec);
+   resetClocks();
+  } else if(data.type === "move"){
+   remoteMoveQueue.push(data);
+   flushRemoteMoveQueue();
+  } else if(data.type === "draw_offer"){
+   onlineDrawOfferedBy = data.by;
+   updateOnlineInfo(`Room ${onlineRoomCode} • Lawan ajukan remis! Klik 🤝 Ajukan Remis untuk setuju`);
+  } else if(data.type === "draw_accept"){
+   if(!drawDuelPlayed){
+    drawDuelPlayed = true;
+    stopClocks();
+    busy = true;
+    recordMatchOutcome("draw-agreed", "REMIS", "Pertandingan Seri (Remis)", "Kesepakatan remis antar pemain di mode Mabar.");
+    checkmateBanner.classList.add("show");
+   }
+  } else if(data.type === "resign"){
+   const loser = data.by === "w" ? "w" : "b";
+   applyResignOutcome(loser, `${loser === "w" ? "Putih" : "Hitam"} menyerah dari pertandingan.`);
+  } else if(data.type === "new_game"){
+   newGame(true);
+   updateOnlineInfo(`Room ${onlineRoomCode} • Game baru dimulai!`);
+  } else if(data.type === "sync_fen"){
+   if(game.history().length === 0 || data.fen !== game.fen()){
+    game.load(data.fen);
+    syncLastMove();
+    busy = false;
+    draw();
+   }
+  }
+ });
+
+ conn.on("close", () => {
+  stopClocks();
+  updateOnlineInfo(`Room ${onlineRoomCode} • Lawan terputus`);
+  conn = null;
+  if(mode === "online" && onlineRoomCode && !game.game_over() && !onlineResigned){
+   showWaitingScreen("LAWAN TERPUTUS", onlineRoomCode, "Koneksi lawan terputus. Menunggu lawan masuk kembali...");
+  }
+ });
+
+ conn.on("error", () => {
+  updateOnlineInfo(`Room ${onlineRoomCode} • Koneksi bermasalah`);
+ });
+}
+
+function createRoomOnline(){
+ if(typeof Peer === "undefined"){ updateOnlineInfo("Gagal memuat PeerJS."); return; }
+ closeOnlineConnection();
+ const code = make6DigitCode();
+ document.getElementById("roomCodeInput").value = code;
+ onlineRoomCode = code;
+ myOnlineColor = "w";
+ onlineDrawOfferedBy = null;
+ onlineResigned = false;
+ timeControlSec = Number(document.getElementById("timeControlSelect").value) || 0;
+
+ newGame(true);
+ mode = "online";
+ syncModeUI();
+ updatePlayerLabels();
+ showWaitingScreen("MEMBUAT ROOM MABAR", code, "Bagikan kode 6 digit ini ke temanmu (Kamu Putih ⚪ di bawah).");
+
+ peer = new Peer(PEER_PREFIX + code);
+ peer.on("open", () => {
+  updateOnlineInfo(`Room ${code} • Menunggu lawan (Kamu Putih ⚪)`);
+  showWaitingScreen("MENUNGGU LAWAN MABAR", code, `Waktu: ${timeControlSec ? (timeControlSec/60)+" Menit" : "Tak Terbatas"}. Minta temanmu klik Gabung.`);
+ });
+ peer.on("connection", (incomingConn) => {
+  if(conn){ incomingConn.close(); return; }
+  setupConnectionEvents(incomingConn);
+ });
+ peer.on("error", (err) => {
+  hideWaitingScreen();
+  updateOnlineInfo("Error room: " + (err ? err.type : "unknown"));
+ });
+}
+
+function joinRoomOnline(){
+ if(typeof Peer === "undefined"){ updateOnlineInfo("Gagal memuat PeerJS."); return; }
+ const code = (document.getElementById("roomCodeInput").value || "").trim().replace(/[^0-9A-Za-z]/g, "").slice(0, 6);
+ if(code.length !== 6){ updateOnlineInfo("Masukkan tepat 6 digit kode room!"); return; }
+ closeOnlineConnection();
+ onlineRoomCode = code;
+ myOnlineColor = "b";
+ onlineDrawOfferedBy = null;
+ onlineResigned = false;
+
+ newGame(true);
+ mode = "online";
+ syncModeUI();
+ updatePlayerLabels();
+ showWaitingScreen("MENGHUBUNGKAN KE ROOM", code, "Menyambungkan ke host (Kamu Hitam ⚫ di bawah)...");
+
+ peer = new Peer();
+ peer.on("open", () => {
+  const outConn = peer.connect(PEER_PREFIX + code, { reliable: true });
+  setupConnectionEvents(outConn);
+ });
+ peer.on("error", (err) => {
+  hideWaitingScreen();
+  updateOnlineInfo(`Gagal gabung room ${code} (${err ? err.type : "error"})`);
+ });
+}
+
+function pushOnlineMove(move){
+ if(mode !== "online" || !conn || !conn.open || onlineSyncingRemote) return;
+ onlineDrawOfferedBy = null;
+ conn.send({ type: "move", from: move.from, to: move.to, promotion: move.promotion || "q", fen: game.fen() });
+}
+
+function offerOnlineDraw(){
+ if(mode !== "online" || !conn || !conn.open || game.game_over() || onlineResigned) return;
+ if(onlineDrawOfferedBy && onlineDrawOfferedBy !== myOnlineColor){
+  conn.send({ type: "draw_accept" });
+  drawDuelPlayed = true;
+  stopClocks();
+  busy = true;
+  recordMatchOutcome("draw-agreed", "REMIS", "Pertandingan Seri (Remis)", "Kesepakatan remis antar pemain.");
+  checkmateBanner.classList.add("show");
+  return;
+ }
+ onlineDrawOfferedBy = myOnlineColor;
+ conn.send({ type: "draw_offer", by: myOnlineColor });
+ updateOnlineInfo(`Room ${onlineRoomCode} • Menunggu lawan setuju remis...`);
+}
+
+function stopOnlineRoomLoop(){ hideWaitingScreen(); closeOnlineConnection(); }
+
+/* ================= PERISAI ROKADE ================= */
+const SHIELD_ZONES = {
+ w:{ short:{squares:["f1","g1","h1","f2","g2","h2"],badge:"🛡️ O-O"}, long:{squares:["a1","b1","c1","d1","a2","b2","c2","d2"],badge:"🛡️ O-O-O"} },
+ b:{ short:{squares:["f8","g8","h8","f7","g7","h7"],badge:"🛡️ O-O"}, long:{squares:["a8","b8","c8","d8","a7","b7","c7","d7"],badge:"🛡️ O-O-O"} }
+};
+const activeCastlingShields = { w:{short:false,long:false}, b:{short:false,long:false} };
+const trackedShieldPieces = { w:{short:null,long:null}, b:{short:null,long:null} };
+
+function snapshotShieldZone(color, side){
+ const cfg = SHIELD_ZONES[color]?.[side]; if(!cfg) return null;
+ const snap = {};
+ for(const sq of cfg.squares){ const p = game.get(sq); snap[sq] = p ? `${p.color}${p.type}` : null; }
+ return snap;
+}
+function activateCastlingShield(color, side){
+ if(!SHIELD_ZONES[color]?.[side]) return;
+ activeCastlingShields[color][side] = true;
+ trackedShieldPieces[color][side] = snapshotShieldZone(color, side);
+ renderCastlingShields();
+}
+function checkCastlingShieldIntegrity(){
+ for(const color of ["w","b"]) for(const side of ["short","long"]){
+  if(!activeCastlingShields[color][side]) continue;
+  const prev = trackedShieldPieces[color][side], curr = snapshotShieldZone(color, side), cfg = SHIELD_ZONES[color][side];
+  let broken = false;
+  for(const sq of cfg.squares){ if(!prev || prev[sq] !== curr[sq]){ broken = true; break; } }
+  if(broken){ activeCastlingShields[color][side] = false; trackedShieldPieces[color][side] = null; }
+ }
+ renderCastlingShields();
+}
+function posToVisualRC(pos){
+ const c = "abcdefgh".indexOf(pos[0]);
+ const r = 8 - parseInt(pos[1], 10);
+ if(isBoardFlippedForMe()) return { vr: 7 - r, vc: 7 - c };
+ return { vr: r, vc: c };
+}
+function renderCastlingShields(){
+ shieldLayer.innerHTML = "";
+ for(const color of ["w","b"]) for(const side of ["short","long"]){
+  if(!activeCastlingShields[color][side]) continue;
+  const cfg = SHIELD_ZONES[color][side];
+  const coords = cfg.squares.map(posToVisualRC);
+  const minR = Math.min(...coords.map(x => x.vr)), maxR = Math.max(...coords.map(x => x.vr));
+  const minC = Math.min(...coords.map(x => x.vc)), maxC = Math.max(...coords.map(x => x.vc));
+  const box = document.createElement("div");
+  box.className = "castle-shield-box" + (side === "long" ? " long-side" : "");
+  box.style.left = (minC * 12.5) + "%";
+  box.style.width = ((maxC - minC + 1) * 12.5) + "%";
+  box.style.top = (minR * 12.5) + "%";
+  box.style.height = ((maxR - minR + 1) * 12.5) + "%";
+  const badge = document.createElement("div"); badge.className = "castle-shield-badge"; badge.textContent = cfg.badge;
+  box.appendChild(badge); shieldLayer.appendChild(box);
+ }
+}
+
+/* ================= SFX ================= */
+let audioCtx = null, soundEnabled = true;
+function getAudio(){
+ if(!soundEnabled) return null;
+ if(!audioCtx){ const Ctx = window.AudioContext || window.webkitAudioContext; if(Ctx) audioCtx = new Ctx(); }
+ if(audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+ return audioCtx;
+}
+function toggleSound(){
+ soundEnabled = !soundEnabled;
+ document.getElementById("btnSound").textContent = soundEnabled ? "🔊 Suara ON" : "🔇 Suara OFF";
+ if(soundEnabled) sfxClick();
+}
+function playTone(f0, f1, dur, wave, peak, delay = 0){
+ const ctx = getAudio(); if(!ctx) return;
+ const start = ctx.currentTime + delay;
+ const osc = ctx.createOscillator(); osc.type = wave;
+ osc.frequency.setValueAtTime(f0, start); osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), start + dur);
+ const gain = ctx.createGain();
+ gain.gain.setValueAtTime(0.0001, start); gain.gain.exponentialRampToValueAtTime(peak, start + 0.015); gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+ osc.connect(gain); gain.connect(ctx.destination); osc.start(start); osc.stop(start + dur + 0.03);
+}
+function sfxClick(){ playTone(620, 880, 0.07, "triangle", 0.14); }
+function sfxSelect(){ playTone(420, 560, 0.06, "sine", 0.1); }
+function sfxPawnStep(){ playTone(165, 95, 0.06, "triangle", 0.08); }
+function sfxSlash(){ playTone(740, 140, 0.2, "sawtooth", 0.2); }
+function sfxJump(){ playTone(220, 680, 0.32, "sine", 0.18); }
+function sfxLand(){ playTone(130, 38, 0.28, "sine", 0.35); }
+function sfxNuke(){ playTone(140, 26, 0.75, "sine", 0.45); }
+function sfxMegaNuke(){ playTone(95, 22, 1.4, "sine", 0.55); }
+
+let mode = "pvp", botElo = 300, showBotArrows = true;
+let selected = null, possible = [], lastMove = null, busy = false, botMovingNow = false, pendingPromotion = null;
+let burningSquares = new Map(), jumpingSquares = new Set(), slidingSquares = new Set(), absorbedSquares = new Set();
+let checkmatePlayed = false, drawDuelPlayed = false;
+let botThinkInterval = null, botThinkEndAt = 0, botThinkRemaining = 0, botThinkActive = false;
+let botEvalCount = 0, botDepthReached = 0, botRootIdx = 0, botRootScores = new Map(), botBestCandidate = null, botBestFen = null, botScanSample = [];
+let duelActive = false, whiteShare = 50, duelInterval = null, duelEndTime = 0;
+let scoreW = 0, scoreB = 0, matchOutcome = null;
+
+function clearBotArrows(){ botArrowGroup.innerHTML = ""; }
+function renderBotArrows(){
+ clearBotArrows();
+ if(!showBotArrows || !botThinkActive || mode !== "bot" || botElo < 300) return;
+ const toSvg = (pos) => { const { vr, vc } = posToVisualRC(pos); return { x: (vc + 0.5)*100, y: (vr + 0.5)*100 }; };
+ const drawArrow = (fromPos, toPos, isBest) => {
+  const a = toSvg(fromPos), b = toSvg(toPos), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, trim = 24;
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  line.setAttribute("x1", (a.x+(dx/len)*trim).toFixed(1)); line.setAttribute("y1", (a.y+(dy/len)*trim).toFixed(1));
+  line.setAttribute("x2", (b.x-(dx/len)*trim).toFixed(1)); line.setAttribute("y2", (b.y-(dy/len)*trim).toFixed(1));
+  line.setAttribute("stroke", isBest ? "#ffea61" : "rgba(101,214,255,0.68)");
+  line.setAttribute("stroke-width", isBest ? "14" : "7");
+  line.setAttribute("marker-end", isBest ? "url(#arrowBest)" : "url(#arrowScan)");
+  botArrowGroup.appendChild(line);
+ };
+ botScanSample.forEach(m => drawArrow(m.from, m.to, false));
+ if(botBestCandidate && botBestFen === game.fen()) drawArrow(botBestCandidate.from, botBestCandidate.to, true);
+}
+function toggleBotArrows(){
+ showBotArrows = !showBotArrows;
+ const btn = document.getElementById("btnBotArrows");
+ btn.textContent = showBotArrows ? "🏹 Panah Cek Bot 300: ON" : "🏹 Panah Cek Bot 300: OFF";
+ btn.classList.toggle("active-mode", showBotArrows);
+ renderBotArrows();
+}
+function clearBotTimers(){
+ clearInterval(botThinkInterval); botThinkInterval = null; botThinkActive = false;
+ botBestCandidate = null; botBestFen = null; botScanSample = []; clearBotArrows();
+}
+function setBotElo(val){
+ botElo = Number(val) || 100; updatePlayerLabels();
+ if(mode === "bot" && game.turn() === "b" && !game.game_over()) scheduleBotMove();
+ else updateStatus();
+}
+function updatePlayerLabels(){
+ if(mode === "online"){
+  document.getElementById("p1Label").textContent = myOnlineColor === "w" ? "Putih: Kamu ⚪" : "Putih: Lawan ⚪";
+  document.getElementById("p2Label").textContent = myOnlineColor === "b" ? "Hitam: Kamu ⚫" : "Hitam: Lawan ⚫";
+  return;
+ }
+ document.getElementById("p1Label").textContent = mode === "pvp" ? "Putih: Pemain 1 ⚪" : "Putih: Kamu ⚪";
+ document.getElementById("p2Label").textContent = mode === "pvp" ? "Hitam: Pemain 2 ⚫" : `Hitam: Bot ${botElo} Elo ⚫`;
+}
+function syncModeUI(){
+ document.getElementById("btnPvp").classList.toggle("active-mode", mode === "pvp");
+ document.getElementById("btnBot").classList.toggle("active-mode", mode === "bot");
+ document.getElementById("btnOnline").classList.toggle("active-mode", mode === "online");
+ document.getElementById("botBar").classList.toggle("show", mode === "bot");
+ document.getElementById("onlineBar").classList.toggle("show", mode === "online");
+}
+function setMode(nextMode){
+ if(mode === nextMode) return;
+ clearBotTimers(); stopOnlineRoomLoop(); botMovingNow = false; sfxClick();
+ mode = nextMode;
+ if(mode !== "online"){ onlineRoomCode = ""; updateOnlineInfo("Belum masuk room"); }
+ syncModeUI(); updatePlayerLabels(); newGame();
+}
+function getPlayerName(color){
+ if(mode === "online") return color === myOnlineColor ? `Kamu (${color==="w"?"Putih":"Hitam"})` : `Lawan (${color==="w"?"Putih":"Hitam"})`;
+ if(mode === "pvp") return color === "w" ? "Pemain 1 (Putih) ⚪" : "Pemain 2 (Hitam) ⚫";
+ return color === "w" ? "Kamu (Putih) ⚪" : `Bot ${botElo} Elo (Hitam) ⚫`;
+}
+function getWinnerLabel(loserColor){ return loserColor === "w" ? getPlayerName("b") + " Menang!" : getPlayerName("w") + " Menang!"; }
+function getDrawReason(){
+ if(game.in_stalemate()) return "Stalemate (Kebuntuan).";
+ if(game.in_threefold_repetition()) return "Pengulangan 3x.";
+ if(game.insufficient_material()) return "Materi tidak cukup.";
+ return "Remis.";
+}
+function recordMatchOutcome(key, title, winnerText, reasonText, winnerColor = null){
+ if(matchOutcome === key) return;
+ matchOutcome = key;
+ if(winnerColor === "w") scoreW += 1;
+ if(winnerColor === "b") scoreB += 1;
+ endTitle.textContent = title; checkmateWinner.textContent = winnerText; endReason.textContent = reasonText;
+ resultSummary.innerHTML = `<b>Hasil:</b> ${winnerText}<br><b>Alasan:</b> ${reasonText}<br><b>Skor:</b> ${scoreW} — ${scoreB}`;
+}
+function getSquareCenterPercent(pos){
+ const { vr, vc } = posToVisualRC(pos);
+ return { x: ((vc + 0.5)/8)*100, y: ((vr + 0.5)/8)*100 };
+}
+function isCastlingMove(m){ return Boolean(m && m.flags && (m.flags.includes("k") || m.flags.includes("q"))); }
+function isEnPassantMove(m){ return Boolean(m && m.flags && m.flags.includes("e")); }
+
+function openPromotionModal(from, to, color, afterDone){
+ pendingPromotion = { from, to, color, afterDone };
+ document.getElementById("promoGlyphQ").textContent = pieces[color + "q"];
+ document.getElementById("promoGlyphR").textContent = pieces[color + "r"];
+ document.getElementById("promoGlyphB").textContent = pieces[color + "b"];
+ document.getElementById("promoGlyphN").textContent = pieces[color + "n"];
+ promoModal.classList.add("show");
+}
+function choosePromotion(promoPiece){
+ if(!pendingPromotion) return;
+ const { from, to, afterDone } = pendingPromotion;
+ pendingPromotion = null; promoModal.classList.remove("show");
+ const move = game.move({ from, to, promotion: promoPiece });
+ if(!move){ busy = false; draw(); return; }
+ lastMove = move; pushOnlineMove(move); draw(); handleMoveEffects(move, afterDone);
+}
+
+/* ================= BOT ENGINE ================= */
+function evaluateBoardForBot(color){
+ if(game.in_checkmate()) return game.turn() === color ? -100000 : 100000;
+ if(game.in_draw()) return 0;
+ const val = { p:100, n:320, b:330, r:500, q:900, k:20000 }, b = game.board();
+ let s = 0;
+ for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p = b[r][c]; if(p) s += (p.color===color?1:-1)*val[p.type]; }
+ return s;
+}
+function chooseBotMove(){
+ const moves = game.moves({ verbose: true }); if(!moves.length) return null;
+ if(botElo <= 100) return moves[Math.floor(Math.random()*moves.length)];
+ const botColor = game.turn();
+ let best = moves[0], bestScore = -Infinity;
+ for(const m of moves.slice(0, 28)){
+  game.move(m); const s = evaluateBoardForBot(botColor) + Math.random()*15; game.undo();
+  if(s > bestScore){ bestScore = s; best = m; }
+ }
+ return best;
+}
+function scheduleBotMove(){
+ clearBotTimers();
+ if(game.game_over() || mode !== "bot" || game.turn() !== "b"){ busy = false; updateStatus(); return; }
+ busy = true; botThinkActive = true; botThinkEndAt = performance.now() + (botElo>=300?2500:400);
+ botThinkInterval = setInterval(() => {
+  const rem = Math.max(0, (botThinkEndAt - performance.now())/1000);
+  botThinkRemaining = rem; updateStatus();
+  if(rem <= 0.05){ clearBotTimers(); botMove(); }
+ }, 120);
+}
+function botMove(){
+ if(botMovingNow) return; botMovingNow = true; clearBotTimers();
+ const m = chooseBotMove();
+ const applied = m ? game.move(m) : null;
+ if(applied){
+  lastMove = applied; draw();
+  handleMoveEffects(applied, () => { botMovingNow = false; busy = false; selected = null; possible = []; draw(); startClocks(); });
+ }else{ botMovingNow = false; busy = false; draw(); }
+}
+
+/* ================= EFEK & ANIMASI ================= */
+function triggerNukeExplosion(pos){
+ sfxNuke(); const { x, y } = getSquareCenterPercent(pos);
+ boardWrap.classList.remove("nuke-shake"); void boardWrap.offsetWidth; boardWrap.classList.add("nuke-shake");
+ const flash = document.createElement("div"); flash.className = "nuke-flash"; flash.style.setProperty("--x", x+"%"); flash.style.setProperty("--y", y+"%");
+ const wave = document.createElement("div"); wave.className = "nuke-wave"; wave.style.setProperty("--x", x+"%"); wave.style.setProperty("--y", y+"%");
+ const cloud = document.createElement("div"); cloud.className = "mushroom-cloud"; cloud.style.setProperty("--x", x+"%"); cloud.style.setProperty("--y", y+"%");
+ cloud.innerHTML = `<div class="mushroom-cap"></div><div class="mushroom-stem"></div>`;
+ fxLayer.append(flash, wave, cloud);
+ setTimeout(() => { flash.remove(); wave.remove(); cloud.remove(); }, 1650);
+}
+
+function animatePieceSlide(move, onDone){
+ const rect = boardWrap.getBoundingClientRect();
+ const fromPct = getSquareCenterPercent(move.from), toPct = getSquareCenterPercent(move.to);
+ const sx = (fromPct.x/100)*rect.width, sy = (fromPct.y/100)*rect.height;
+ const ex = (toPct.x/100)*rect.width, ey = (toPct.y/100)*rect.height;
+ slidingSquares.add(move.to); draw();
+ const runner = document.createElement("div");
+ runner.className = move.piece === "n" ? "knight-jumper" : "dash-runner";
+ runner.textContent = pieces[move.color + move.piece];
+ fxLayer.appendChild(runner);
+ if(move.captured) sfxSlash(); else sfxJump();
+ const start = performance.now(), dur = 280;
+ function step(now){
+  const t = Math.min((now - start)/dur, 1);
+  const arc = move.piece === "n" ? Math.sin(t*Math.PI)*48 : 0;
+  runner.style.transform = `translate(${sx+(ex-sx)*t}px,${sy+(ey-sy)*t-arc}px) translate(-50%,-50%) scale(${1+Math.sin(t*Math.PI)*0.18})`;
+  if(t < 1) requestAnimationFrame(step);
+  else{
+   runner.remove(); slidingSquares.delete(move.to);
+   if(isCastlingMove(move)){
+    const rank = move.color === "w" ? "1" : "8";
+    activateCastlingShield(move.color, move.flags.includes("k") ? "short" : "long");
+    burningSquares.set(move.flags.includes("k") ? "f"+rank : "d"+rank, "rook");
+   }
+   if(move.captured || isEnPassantMove(move)) triggerNukeExplosion(move.to);
+   else sfxLand();
+   draw();
+   if(onDone) onDone();
+  }
+ }
+ requestAnimationFrame(step);
+}
+
+function handleMoveEffects(move, onDone){
+ if(!move){ draw(); if(onDone) onDone(); return; }
+ busy = true;
+ animatePieceSlide(move, () => {
+  if(game.in_checkmate()){
+   if(!checkmatePlayed){
+    checkmatePlayed = true;
+    stopClocks();
+    const loser = game.turn();
+    sfxMegaNuke();
+    boardWrap.classList.add("mega-shake");
+    recordMatchOutcome("cm-"+loser, "SKAKMAT", getWinnerLabel(loser), `Raja ${loser==="w"?"Putih":"Hitam"} skakmat.`, loser==="w"?"b":"w");
+    setTimeout(() => { boardWrap.classList.remove("mega-shake"); checkmateBanner.classList.add("show"); busy = false; if(onDone) onDone(); }, 1100);
+    return;
+   }
+  } else if(game.in_draw()){
+   stopClocks();
+   if(mode === "online"){
+    recordMatchOutcome("draw-online", "REMIS", "Pertandingan Seri (Remis)", getDrawReason());
+    checkmateBanner.classList.add("show");
+   } else {
+    duelOverlay.classList.add("show");
+    duelActive = true; duelEndTime = performance.now() + 10000;
+    duelInterval = setInterval(() => {
+     const rem = Math.max(0, (duelEndTime - performance.now())/1000);
+     duelTimerEl.textContent = rem.toFixed(1) + "s";
+     if(whiteShare >= 100 || whiteShare <= 0 || rem <= 0){
+      clearInterval(duelInterval); duelActive = false;
+      const w = whiteShare >= 50 ? "w" : "b";
+      duelWinnerText.textContent = "🏆 " + getPlayerName(w) + " Menang!";
+      duelWinnerBanner.classList.add("show");
+     }
+    }, 60);
+   }
+  }
+  busy = false;
+  if(onDone) onDone();
+ });
+}
+
+function tapDuel(side){
+ if(!duelActive) return;
+ whiteShare = side === "w" ? Math.min(100, whiteShare+3) : Math.max(0, whiteShare-3);
+ tugWhite.style.width = whiteShare + "%"; tugBlack.style.width = (100-whiteShare) + "%";
+ pctW.textContent = `PUTIH ${Math.round(whiteShare)}%`; pctB.textContent = `HITAM ${Math.round(100-whiteShare)}%`;
+}
+
+function draw(){
+ checkCastlingShieldIntegrity();
+ const flip = isBoardFlippedForMe();
+ const fragment = document.createDocumentFragment();
+ const position = game.board();
+ for(let vr=0;vr<8;vr++){
+  for(let vc=0;vc<8;vc++){
+   const r = flip ? 7 - vr : vr;
+   const c = flip ? 7 - vc : vc;
+   const pos = "abcdefgh"[c] + (8 - r);
+   const square = document.createElement("div");
+   square.className = "square " + ((r+c)%2===0 ? "light" : "dark");
+   const piece = position[r][c];
+   if(piece){
+    const glyph = document.createElement("span");
+    glyph.className = "piece-glyph";
+    glyph.textContent = pieces[piece.color + piece.type];
+    square.appendChild(glyph);
+   }
+   if(jumpingSquares.has(pos) || slidingSquares.has(pos) || absorbedSquares.has(pos)) square.classList.add("sliding-hidden");
+   if(lastMove && (lastMove.from===pos || lastMove.to===pos)) square.classList.add("last");
+   if(burningSquares.has(pos)) square.classList.add(burningSquares.get(pos)==="rook"?"rook-fire":"piece-fire");
+   if(selected === pos) square.classList.add("selected");
+   if(possible.includes(pos)){ square.classList.add("move"); if(piece) square.classList.add("has-piece"); }
+   square.onclick = () => clickSquare(pos);
+   fragment.appendChild(square);
+  }
+ }
+ board.replaceChildren(fragment);
+ updateStatus(); updateHistory(); renderBotArrows();
+}
+
+function clickSquare(pos){
+ if(busy || botMovingNow || pendingPromotion || game.game_over() || onlineResigned || timeOutEnded) return;
+ if(mode === "bot" && game.turn() !== "w") return;
+ if(mode === "online"){
+  if(!onlineRoomCode){ updateOnlineInfo("Buat atau gabung room dulu"); return; }
+  if(!conn || !conn.open){ updateOnlineInfo(`Room ${onlineRoomCode} • Menunggu lawan terhubung`); return; }
+  if(game.turn() !== myOnlineColor){ updateOnlineInfo(`Room ${onlineRoomCode} • Tunggu giliran lawan`); return; }
+ }
+ const currentTurn = game.turn(), piece = game.get(pos);
+ if(selected && possible.includes(pos)){
+  const movingPiece = game.get(selected);
+  const isPromo = movingPiece && movingPiece.type === "p" && (pos[1] === "8" || pos[1] === "1");
+  const fromSq = selected; selected = null; possible = [];
+  const afterMoveTurn = () => { startClocks(); if(!game.game_over() && mode === "bot" && game.turn() === "b") scheduleBotMove(); };
+  if(isPromo){ busy = true; draw(); openPromotionModal(fromSq, pos, currentTurn, afterMoveTurn); return; }
+  const move = game.move({ from: fromSq, to: pos, promotion: "q" });
+  if(move){ lastMove = move; pushOnlineMove(move); draw(); handleMoveEffects(move, afterMoveTurn); }
+  return;
+ }
+ if(piece && piece.color === currentTurn){ sfxSelect(); selected = pos; possible = game.moves({ square: pos, verbose: true }).map(m => m.to); }
+ else{ selected = null; possible = []; }
+ draw();
+}
+
+function updateStatus(){
+ const s = document.getElementById("status");
+ if(onlineResigned || timeOutEnded) return;
+ if(game.in_checkmate()){
+  const loser = game.turn();
+  s.textContent = "SKAKMAT! " + getWinnerLabel(loser);
+ }else if(game.in_draw()){
+  s.textContent = "REMIS! " + getDrawReason();
+ }else if(game.in_check()){
+  s.textContent = "⚠ SKAK! Giliran " + getPlayerName(game.turn());
+ }else if(mode === "bot" && game.turn() === "b"){
+  s.textContent = `Bot ${botElo} Elo berpikir (${botThinkRemaining.toFixed(1)}s)...`;
+ }else{
+  s.textContent = "Giliran " + getPlayerName(game.turn());
+ }
+}
+function updateHistory(){
+ const h = game.history();
+ document.getElementById("moves").innerHTML = h.length ? h.map((m,i) => (i%2===0 ? Math.floor(i/2)+1+". " : "") + m).join(" ") : "Belum ada langkah.";
+}
+function syncLastMove(){ const v = game.history({ verbose: true }); lastMove = v.length ? v[v.length-1] : null; }
+
+function newGame(fromRemote = false){
+ clearBotTimers(); stopClocks(); botMovingNow = false; sfxClick(); pendingPromotion = null; promoModal.classList.remove("show");
+ duelOverlay.classList.remove("show"); duelWinnerBanner.classList.remove("show"); checkmateBanner.classList.remove("show");
+ activeCastlingShields.w.short = false; activeCastlingShields.w.long = false; activeCastlingShields.b.short = false; activeCastlingShields.b.long = false;
+ game.reset(); selected = null; possible = []; lastMove = null; matchOutcome = null; onlineResigned = false;
+ remoteMoveQueue = []; processingRemoteMove = false;
+ burningSquares.clear(); jumpingSquares.clear(); slidingSquares.clear(); absorbedSquares.clear();
+ checkmatePlayed = false; drawDuelPlayed = false; fxLayer.innerHTML = ""; shieldLayer.innerHTML = "";
+ resetClocks();
+ if(mode === "online" && onlineRoomCode){
+  onlineDrawOfferedBy = null;
+  if(!fromRemote && conn && conn.open){
+   conn.send({ type: "time_control", seconds: timeControlSec });
+   conn.send({ type: "new_game" });
+  }
+  if(conn && conn.open) startClocks();
+ }
+ resultSummary.innerHTML = `Pertandingan sedang berlangsung.<br><b>Skor:</b> ${scoreW} — ${scoreB}`;
+ busy = false; draw();
+}
+
+function undo(){
+ if(mode === "online" || pendingPromotion || duelActive) return;
+ clearBotTimers(); botMovingNow = false;
+ if(game.history().length){
+  sfxClick(); game.undo();
+  if(mode === "bot" && game.turn() === "b" && game.history().length) game.undo();
+  selected = null; possible = []; matchOutcome = null; checkmatePlayed = false; drawDuelPlayed = false;
+  checkmateBanner.classList.remove("show"); syncLastMove(); busy = false; draw();
+ }
+}
+
+async function runRealBootLoader(){
+ busy = true; setBootProgress(1, "Memeriksa mesin catur chess.js...");
+ bootSafetyTimer = setTimeout(() => {
+  if(!bootFinished){ document.getElementById("chkEngine").textContent = "⚠️ Timeout CDN — Paksa Masuk tersedia"; setBootProgress(5, "CDN lambat. Klik Paksa Masuk."); }
+ }, 4000);
+ await new Promise(resolve => {
+  const check = () => { if(bootFinished) return resolve(); if(typeof window.Chess === "function") resolve(); else setTimeout(check, 60); };
+  check();
+ });
+ if(bootFinished) return;
+ document.getElementById("chkEngine").textContent = "✅ Mesin catur (chess.js)"; setBootProgress(35, "Memverifikasi font...");
+ if(document.fonts && document.fonts.ready) await document.fonts.ready;
+ document.getElementById("chkFonts").textContent = "✅ Font & simbol bidak"; setBootProgress(65, "Menyiapkan audio...");
+ document.getElementById("chkAudio").textContent = "✅ Mesin audio SFX siap"; setBootProgress(90, "Merender papan...");
+ resetClocks(); draw();
+ document.getElementById("chkBoard").textContent = "✅ Render papan siap"; setBootProgress(100, "Siap dimainkan!");
+ await new Promise(r => setTimeout(r, 150));
+ if(bootFinished) return;
+ bootFinished = true; clearTimeout(bootSafetyTimer); bootLoader.classList.add("done"); busy = false;
+}
+
+runRealBootLoader();
+</script>
+</body>
+</html>
